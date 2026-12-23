@@ -1,7 +1,6 @@
 'use strict';
 /* 공식 URDF 로봇: 링크 트리, 정기구학, 관절 제한을 지키는 감쇠 최소자승 IK */
 let ROB,RBUF;
-const TEAMC=[['#d9460f','#d5d8da'],['#1b1d20','#565b62']];
 const inv3=m=>[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]];
 const mul3=(a,b)=>{const o=new Array(9);for(let i=0;i<3;i++)for(let j=0;j<3;j++)o[i*3+j]=a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j];return o};
 const mv3=(m,v)=>[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]];
@@ -13,10 +12,9 @@ const toU=v=>[v[2],v[0],v[1]],PM=[0,0,1,1,0,0,0,1,0],PMi=inv3(PM);
 const rotG=(x,y,z)=>mul3(mul3(axis3([0,1,0],y),axis3([1,0,0],x)),axis3([0,0,1],z)),gToU=m=>mul3(mul3(PM,m),PMi);
 const blendR=(a,b,t)=>{const r=mul3(b,inv3(a)),ang=Math.acos(clamp((r[0]+r[4]+r[8]-1)/2,-1,1));if(ang<1e-4)return a;const s=2*sin(ang),ax=[(r[7]-r[5])/s,(r[2]-r[6])/s,(r[3]-r[1])/s];return mul3(axis3(ax,ang*t),a)};
 
-async function loadRobots(onP){
-  const files=['../data/robots.json','../data/mocap.json','../data/robots.bin'],size=[4e4,9.3e4,7403620],got=[0,0,0];
-  const [a,b,c]=await Promise.all(files.map(async(u,i)=>{const r=await fetch(u);if(!r.ok)throw new Error(u);const rd=r.body.getReader(),ps=[];for(;;){const{done,value}=await rd.read();if(done)break;ps.push(value);got[i]+=value.length;onP(got[0]+got[1]+got[2],size[0]+size[1]+size[2])}const o=new Uint8Array(got[i]);let k=0;for(const p of ps){o.set(p,k);k+=p.length}return o}));
-  const dec=new TextDecoder;ROB=JSON.parse(dec.decode(a));MO=JSON.parse(dec.decode(b));MK=MO.k;RBUF=c.buffer;
+async function loadRobots(add){
+  const g=async f=>{const r=await fetch('../data/'+f);if(!r.ok)throw new Error(f);const rd=r.body.getReader(),ps=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ps.push(value);n+=value.length;add(value.length)}const o=new Uint8Array(n);let k=0;for(const p of ps){o.set(p,k);k+=p.length}return o},dec=new TextDecoder,[a,b,c]=await Promise.all([g('robots.json'),g('mocap.json'),g('robots.bin')]);
+  ROB=JSON.parse(dec.decode(a));MO=JSON.parse(dec.decode(b));MK=MO.k;RBUF=c.buffer;
   for(const id in ROB)prep(ROB[id],id)}
 function fk(R,q,bp,bR,pos,rot,only){for(let i=0;i<R.bones.length;i++){if(only&&!only[i])continue;const b=R.bones[i],pp=b.p<0?bp:pos[b.p],pr=b.p<0?bR:rot[b.p];pos[i]=add3(pp,mv3(pr,b.x));rot[i]=mul3(mul3(pr,b.R),axis3(b.a,q[i]))}}
 function prep(R,id){
@@ -38,15 +36,16 @@ function prep(R,id){
   const a=R.arm[0],hw=add3(pos[a.at(-1)],mv3(rot[a.at(-1)],R.hand[0]));R.Larm=D(pos[a[1]],pos[a[R.el[0]]])+D(pos[a[R.el[0]]],hw);
   let top=-9,bot=9;for(const m of R.geo){const v=R.verts[m.b],p=m.b<0?[0,0,0]:pos[m.b],r=m.b<0?I3:rot[m.b];for(let i=0;i<v.length;i+=9){const z=p[2]+r[6]*v[i]+r[7]*v[i+1]+r[8]*v[i+2];top=max(top,z);bot=min(bot,z)}}
   R.H=top-bot;R.id=id;R.kl=R.Lleg/.875;R.ka=R.Larm/.64;R.verts=null}
-function colors(R,team){const key='col'+team;if(R[key])return R[key];
-  return R[key]=R.geo.map(({b,c})=>{const n=c.length,C=new Float32Array(n*3),Q=new Float32Array(n*3),nm=b<0?'pelvis':R.bones[b].n;
+/* 도색: 판금은 팀 색 두 가지, 구동부는 금속·검정. pbr.z=-1 은 셰이더에서 줄무늬와 까짐을 넣을 판금 표시 */
+function colors(R,tm){const col=h=>new T.Color(h);
+  return R.geo.map(({b,c})=>{const n=c.length,C=new Float32Array(n*3),Q=new Float32Array(n*3),nm=b<0?'pelvis':R.bones[b].n,sub=/shoulder_roll|shoulder_yaw|hip_yaw|hip_roll|ankle|pelvis/.test(nm);
     const ps=R.pal.map(p=>{const l=(p[0]+p[1]+p[2])/3,sat=max(...p)-min(...p);let shell=l>.55&&sat<.12;if(R.id==='tk')shell=b<0||/hip_yaw|knee|shoulder_yaw|shoulder_roll/.test(nm);
-      if(shell)return[new T.Color(/torso|waist|knee|shoulder_roll/.test(nm)&&!/contour/.test(nm)||b===R.torso?TEAMC[team][0]:TEAMC[team][1]),.34,0];if(sat>.3)return[new T.Color(...p).convertSRGBToLinear(),.35,.1];if(l>.3)return[new T.Color('#8d939a'),.33,1];return[new T.Color('#1b1d21'),.48,.25]});
-    for(let i=0;i<n;i++){const[k,r,m]=ps[c[i]];C[i*3]=k.r;C[i*3+1]=k.g;C[i*3+2]=k.b;Q[i*3]=r;Q[i*3+1]=m}return[new T.BufferAttribute(C,3),new T.BufferAttribute(Q,3)]})}
-function robot(ch,team){
+      if(shell)return[col(sub?tm.sub:tm.shell),.52,.05,-1];if(sat>.3)return[col(tm.line),.5,.1,-1];if(l>.3)return[col('#6f7378'),.42,1,0];return[col('#17181a'),.6,.2,0]});
+    for(let i=0;i<n;i++){const[k,r,m,z]=ps[c[i]];C[i*3]=k.r;C[i*3+1]=k.g;C[i*3+2]=k.b;Q[i*3]=r;Q[i*3+1]=m;Q[i*3+2]=z}return[new T.BufferAttribute(C,3),new T.BufferAttribute(Q,3)]})}
+function robot(ch){const tm=TEAMS.find(t=>t.m.includes(ch.id)),mat=surfOf(tm);
   const R=ROB[ch.id],f={R,root:new T.Group,base:new T.Group,g:[],q:new Float32Array(R.bones.length),pos:[],rot:[]};f.k=ch.h/R.H;f.root.scale.setScalar(f.k);f.root.add(f.base);f.base.matrixAutoUpdate=false;
-  R.bones.forEach((b,i)=>{const g=new T.Group;g.matrixAutoUpdate=false;f.root.add(g);f.g.push(g)});const col=colors(R,team);
-  R.geo.forEach(({b,g},i)=>{const q=g.clone();q.index=g.index;q.attributes.position=g.attributes.position;q.attributes.normal=g.attributes.normal;q.setAttribute('color',col[i][0]);q.setAttribute('pbr',col[i][1]);const m=new T.Mesh(q,surf);m.castShadow=m.receiveShadow=true;(b<0?f.base:f.g[b]).add(m)});
+  R.bones.forEach((b,i)=>{const g=new T.Group;g.matrixAutoUpdate=false;f.root.add(g);f.g.push(g)});const col=colors(R,tm);
+  R.geo.forEach(({b,g},i)=>{const q=g.clone();q.index=g.index;q.attributes.position=g.attributes.position;q.attributes.normal=g.attributes.normal;q.setAttribute('color',col[i][0]);q.setAttribute('pbr',col[i][1]);const m=new T.Mesh(q,mat);m.castShadow=m.receiveShadow=true;(b<0?f.base:f.g[b]).add(m)});
   R.bones.forEach((b,i)=>{f.q[i]=clamp(/knee/.test(b.n)?.5:/hip_pitch|ankle_pitch/.test(b.n)?-.25:/elbow/.test(b.n)?(-b.lo>b.hi?-.7:.6):/shoulder_roll/.test(b.n)?(/left|_l$/.test(b.n)?.25:-.25):0,b.lo,b.hi)});f.q0=f.q.slice();
   f.off=new Float32Array(KN);f.ov=new Float32Array(KN);f.key='';f.ph=R_();f.lx=f.lz=0;f.hand=[[0,0,0],[0,0,0]];return f}
 const R_=Math.random;
@@ -92,6 +91,7 @@ function applyRig(p,f,c,dt){
     dls(f,ch,[{i:hd_,l:R.hand[s],p:t,w:6},{i:ch[R.el[s]],p:e,w:.8},{i:hd_,v:R.palm[s],to:nU,wv:.03},{i:hd_,v:R.fing[s],to:dU,wv:W[1]?.018:.006}],nW?tp:bp,nW?tR:bR,fresh?40:8,.02);cap(ch,p.st==='move'?13:19);chain(ch,nW?tp:bp,nW?tR:bR);
     const w=ch.at(-1);f.hand[s]=add3(f.pos[w],mv3(f.rot[w],R.hand[s]))});
   for(const[i,y]of R.head){const b=R.bones[i];f.q[i]=clamp(clamp(y?g('ny')-g('ty')*.7:g('nx'),b.lo,b.hi),qp[i]-(fresh?9:8*dt),qp[i]+(fresh?9:8*dt));qp[i]=f.q[i];const pp=b.p<0?bp:f.pos[b.p],pr=b.p<0?bR:f.rot[b.p];f.pos[i]=add3(pp,mv3(pr,b.x));f.rot[i]=mul3(mul3(pr,b.R),axis3(b.a,f.q[i]))}
+  f.feet=R.leg.map(l=>{const q=f.pos[l.at(-1)];return[q[1],q[2],q[0]]});
   const setM=(o,x,r)=>{const m=o.matrix.elements,A=mul3(PMi,r),t=[x[1],x[2],x[0]];m[0]=A[0];m[1]=A[3];m[2]=A[6];m[3]=0;m[4]=A[1];m[5]=A[4];m[6]=A[7];m[7]=0;m[8]=A[2];m[9]=A[5];m[10]=A[8];m[11]=0;m[12]=t[0];m[13]=t[1];m[14]=t[2];m[15]=1;o.matrixWorldNeedsUpdate=true};
   setM(f.base,bp,bR);f.g.forEach((o,i)=>setM(o,f.pos[i],f.rot[i]))}
 function animate(p,f,dt){
@@ -102,5 +102,5 @@ function animate(p,f,dt){
   if(dt>0)for(let i=0;i<KN;i++){const leg=i>=Kx.lfx&&i<=Kx.rfp,k=leg?460:240,d=leg?43:31;for(let s=0;s<n;s++){f.ov[i]+=(-k*f.off[i]-d*f.ov[i])*h;f.off[i]+=f.ov[i]*h}const v=o[K_[i]]+f.off[i];f.vel[i]=(v-c[i])/dt;c[i]=v}
   const sF=sin(p.face),cF=cos(p.face),mvg=p.st==='move'||p.st==='drib';
   if(dt>0){const ax=clamp((p.vx-f.lx)/dt,-40,40),az=clamp((p.vz-f.lz)/dt,-40,40);f.lx=p.vx;f.lz=p.vz;f.aF=damp(f.aF||0,mvg?(ax*sF+az*cF)*.0028:0,7,dt);f.aS=damp(f.aS||0,mvg?(ax*cF-az*sF)*.0035:0,7,dt)}
-  f.root.position.set(p.x,p.y,p.z);f.root.rotation.set(f.aF,p.face,-f.aS,'YXZ');applyRig(p,f,c,dt);f.root.updateMatrixWorld(true)}
+  f.root.position.set(p.x,p.y,p.z);f.root.rotation.set(f.aF,p.face,-f.aS,'YXZ');(f.human?applyHuman:applyRig)(p,f,c,dt);f.root.updateMatrixWorld(true)}
 const handW=(f,s,out)=>f.root.localToWorld(out.set(f.hand[s][1],f.hand[s][2],f.hand[s][0]));

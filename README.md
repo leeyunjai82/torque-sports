@@ -1,6 +1,6 @@
 # TORQUE Sports
 
-휴머노이드 로봇 스포츠 게임. 설치 없이 브라우저에서 실행됩니다.
+사람 두 팀과 휴머노이드 로봇 두 팀이 겨루는 스포츠 게임. 한 경기 또는 4강 토너먼트. 설치 없이 브라우저에서 실행됩니다.
 
 | 종목 | 경로 | 상태 |
 |---|---|---|
@@ -37,10 +37,11 @@ python3 -m http.server 8000
 |---|---|
 | `basketball/js/sim.js` | 규칙, 물리, AI |
 | `basketball/js/urdf.js` | URDF 로봇, IK |
+| `basketball/js/human.js` | 사람 선수, 옷, 스킨 메시 |
 | `basketball/js/motion.js` | 동작 생성, 모션캡처 재생 |
 | `basketball/js/stage.js`, `places.js` | 렌더링, 경기장 |
 | `basketball/js/main.js`, `sound.js` | 화면, 입력, 소리 |
-| `data/` | 로봇 메시, 모션 데이터 (종목 공용) |
+| `data/` | 로봇·사람 메시, 피부, 모션 데이터 (종목 공용) |
 | `vendor/` | three.js |
 
 ## 외부 자료
@@ -51,8 +52,9 @@ python3 -m http.server 8000
 | AI Sapiens K1 | ROBOTIS `ai_sapiens` | Apache-2.0 |
 | X2 | AgiBot `agibot_x2_urdf` | Mulan PSL v2 |
 | Tienkung 2 Lite | X-Humanoid `TienKung-Lab` | BSD-3-Clause |
+| 인체, 피부, 머리카락, 눈썹 | MakeHuman 시스템 자료 | CC0 1.0 |
 | three.js r149 | three.js authors | MIT |
 
-메시는 웹용으로 경량화하고 색을 바꿨습니다. 전문은 `licenses/`에 있습니다. 각 제조사와 제휴한 게임이 아닙니다.
+메시는 웹용으로 경량화하고 색을 바꿨습니다. 사람 선수는 모두 가상 인물입니다. 전문은 `licenses/`에 있습니다. 각 제조사와 제휴한 게임이 아닙니다.
 
 동작 데이터: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.

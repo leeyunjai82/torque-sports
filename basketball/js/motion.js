@@ -85,6 +85,10 @@ function menuPose(p,o,on,Set,br){const id=p.ch.id,s=p.sel;Set({hy:-.012,lx:0,ty:
   if(id==='h2'){on('l',.31,.9,.05);on('r',-.31,.9,.05);Set({lx:-.03,lfx:.19,rfx:-.17,nx:-.02})}
   if(id==='g1'){on('l',.2,.93,.09);on('r',-.2,.93,.09);Set({lx:.1,hr:.08,hx:.05,nx:.03,ny:-.15})}
   if(id==='k1'){on('r',-.3,.9,.08);on('l',.3,.88,.04);Set({ty:.12,rfz:-.08,lfz:.1})}
+  if(id==='leo'){on('r',-.2,1.02,.1);on('l',.26,.9,.08);Set({hx:.03,ny:-.12,wr:.2})}
+  if(id==='maya'){on('r',-.19,1.0,.06);on('l',.2,1.0,.06);Set({hr:.05,hx:.03})}
+  if(id==='bruno'){on('l',-.1,1.22,.27);on('r',.1,1.27,.3);Set({lfx:.2,rfx:-.2,lx:-.03})}
+  if(id==='kane'){on('l',.21,.93,.1);on('r',-.21,.93,.1);Set({lx:.05,ny:.12})}
   if(id==='tk'){on('r',-.3,.88,.06);on('l',.3,.88,.06);Set({nx:-.03,ny:.12})}
   o.lx+=br*.012}
 

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>TORQUE 3x3</title>
-<meta name="description" content="휴머노이드 로봇들이 겨루는 3대3 농구 게임입니다. 실내 아레나, 햇빛 드는 해안 거리, 도심 고층 옥상 중에서 경기장을 고릅니다. 공개된 로봇 URDF 모델과 실제 모션캡처 동작을 사실적인 3D로 보여 줍니다. 로봇 여섯 대 중 세 대를 골라 슛 타이밍, 돌파, 덩크, 블록으로 승부합니다. humanoid robot basketball, 3on3 game.">
+<meta name="description" content="사람 두 팀과 휴머노이드 로봇 두 팀이 겨루는 3대3 농구 게임입니다. 실내 아레나, 햇빛 드는 해안 거리, 도심 고층 옥상 중에서 경기장을 고릅니다. 공개된 로봇 URDF 모델과 실제 모션캡처 동작을 사실적인 3D로 보여 줍니다. 한 경기 또는 4강 토너먼트로 슛 타이밍, 돌파, 덩크, 블록을 겨룹니다. humanoid robot basketball, 3on3 game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Saira+Condensed:wght@600;700&display=swap">
 <style>
-:root{color-scheme:dark;--home:#e04a12;--g:#14171b;--w:#f2f0ea;--mut:#a9afb5;--disp:"Saira Condensed","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--num:"Saira Condensed","Arial Narrow",sans-serif}
+:root{color-scheme:dark;--home:#e04a12;--c0:#e04a12;--c1:#4a4f57;--g:#14171b;--w:#f2f0ea;--mut:#a9afb5;--disp:"Saira Condensed","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--num:"Saira Condensed","Arial Narrow",sans-serif}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
 body{margin:0;background:#0b0d10;color:var(--w);font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid #fff;outline-offset:2px}[hidden]{display:none!important}
@@ -17,51 +17,51 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 </head>
 <body>
 <style>
-#menu{display:flex;flex-direction:column;justify-content:space-between}
-#menu h1{margin:0;padding:clamp(14px,3vh,30px) clamp(16px,3vw,40px);font:700 clamp(40px,8vh,76px)/1 var(--disp);text-shadow:0 2px 18px #000a}
+#menu{display:flex;flex-direction:column;justify-content:flex-end}#panel header{display:flex;flex-wrap:wrap;gap:0 22px;align-items:baseline}
+#menu h1{margin:0;font:700 clamp(30px,4.6vh,44px)/1 var(--disp)}
 #panel{background:var(--g);padding:14px clamp(16px,3vw,40px) 14px;display:grid;gap:12px;pointer-events:auto;max-height:62vh;overflow:auto;touch-action:pan-y}
 #panel h2{margin:0;font:600 17px/1.3 inherit;font-family:inherit;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}#panel h2 small{font-weight:400;font-size:14px;color:var(--mut)}
-#roster{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-#roster button{background:#24292f;padding:9px 10px;text-align:left;border-radius:6px;line-height:1.25;border-top:3px solid #4a4f57}
-#roster button[aria-pressed=true]{background:#4a1a0c;border-top-color:var(--home)}
-#roster small,#roster span{display:block;font-size:13px;color:var(--mut)}#roster [aria-pressed=true] small,#roster [aria-pressed=true] span{color:#f3c9bb}#roster b{display:block;font:700 clamp(18px,2.5vw,25px)/1.1 var(--num)}
+#roster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#roster button{background:#24292f;padding:9px 10px;text-align:left;border-radius:6px;line-height:1.25;border-top:4px solid var(--t)}
+#roster button[aria-pressed=true]{background:var(--t)}
+#roster small,#roster span{display:block;font-size:13px;color:var(--mut)}#roster [aria-pressed=true] small,#roster [aria-pressed=true] span{color:#fff}#roster b{display:block;font:700 clamp(18px,2.2vw,24px)/1.2 var(--disp)}
 #row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end}fieldset{border:0;margin:0;padding:0}legend{font-size:13px;color:var(--mut);padding:0 0 3px}
 .seg{display:flex;background:#24292f;border-radius:6px;padding:2px}.seg button{background:none;min-height:40px;padding:0 10px;border-radius:5px;white-space:nowrap;font-size:14px}.seg button[aria-pressed=true]{background:var(--w);color:#14171b;font-weight:600}
 #go{margin-left:auto;background:var(--home);font:700 24px/1 var(--disp);padding:0 30px;min-height:52px;border-radius:6px}#go:active{background:#b92f06}#go:disabled{opacity:.45}
 #credit{margin:0;font-size:13px;line-height:1.45;color:var(--mut)}
-@media(max-width:640px){#roster{grid-template-columns:repeat(3,minmax(0,1fr))}#roster b{font-size:20px}#roster button{padding:7px 8px}#go{margin:0;width:100%}.touch #f-keys{display:none}}
+@media(max-width:640px){#roster{grid-template-columns:repeat(2,minmax(0,1fr))}#roster b{font-size:20px}#roster button{padding:7px 8px}#go{margin:0;width:100%}#o-ctrl,#o-sky,#o-opp{flex-wrap:wrap}.touch #f-keys{display:none}}
 </style>
 <canvas id="view" aria-label="농구 경기장"></canvas>
-<div id="menu" class="layer"><h1>TORQUE 3x3</h1>
-  <div id="panel"><h2>우리 팀 로봇 세 대<small id="pickmsg"></small></h2><div id="roster"></div>
-    <div id="row"><fieldset><legend>상대 실력</legend><div class="seg" id="o-diff"></div></fieldset><fieldset><legend>경기장</legend><div class="seg" id="o-sky"></div></fieldset><fieldset><legend>경기 시간</legend><div class="seg" id="o-len"></div></fieldset><fieldset><legend>조작 대상</legend><div class="seg" id="o-ctrl"></div></fieldset><fieldset id="f-keys"><legend>키 배치</legend><div class="seg" id="o-keys"></div></fieldset><button id="go" disabled>경기 시작</button></div>
-    <p id="credit">로봇 모델은 각 제조사가 공개한 URDF입니다. Unitree(BSD-3), ROBOTIS(Apache-2.0), AgiBot(Mulan PSL v2), X-Humanoid(BSD-3). 키는 경기용으로 맞췄고, 제조사와 제휴한 게임은 아닙니다. 동작 데이터는 mocap.cs.cmu.edu에서 받았으며 NSF EIA-0196217 지원으로 만들어졌습니다.</p></div></div>
+<div id="menu" class="layer">
+  <div id="panel"><header><h1>TORQUE 3x3</h1><h2>우리 팀 고르기<small id="pickmsg"></small></h2></header><div id="roster"></div>
+    <div id="row"><fieldset><legend>방식</legend><div class="seg" id="o-cup"></div></fieldset><fieldset><legend>상대 팀</legend><div class="seg" id="o-opp"></div></fieldset><fieldset><legend>상대 실력</legend><div class="seg" id="o-diff"></div></fieldset><fieldset><legend>경기장</legend><div class="seg" id="o-sky"></div></fieldset><fieldset><legend>경기 시간</legend><div class="seg" id="o-len"></div></fieldset><fieldset><legend>조작 대상</legend><div class="seg" id="o-ctrl"></div></fieldset><fieldset id="f-keys"><legend>키 배치</legend><div class="seg" id="o-keys"></div></fieldset><button id="go">경기 시작</button></div>
+    <p id="credit">로봇 모델은 각 제조사가 공개한 URDF입니다. Unitree(BSD-3), ROBOTIS(Apache-2.0), AgiBot(Mulan PSL v2), X-Humanoid(BSD-3). 사람은 MakeHuman의 CC0 인체를 바탕으로 만든 가상 인물입니다. 키는 경기용으로 맞췄고, 제조사와 제휴한 게임은 아닙니다. 동작 데이터는 mocap.cs.cmu.edu에서 받았으며 NSF EIA-0196217 지원으로 만들어졌습니다.</p></div></div>
 <style>
 #board{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;background:#14171bd9;border-radius:6px;overflow:hidden;font-family:var(--num);font-weight:700}
-#board>div{min-width:62px;text-align:center;padding:3px 10px;font-size:40px;line-height:1.15}#s0{background:var(--home)}#s1{background:#4a4f57}#mid{display:grid;align-content:center;min-width:84px!important}#clock{font-size:26px;line-height:1}#shot{font-size:17px;line-height:1.15;color:var(--mut)}#shot.hot{color:#ff7a50}
+#board>div{min-width:62px;text-align:center;padding:3px 10px;font-size:40px;line-height:1.15}#b0{background:var(--c0)}#b1{background:var(--c1)}#board small{display:block;font:600 13px/1.2 "IBM Plex Sans KR",sans-serif;white-space:nowrap}#board>div>b{display:block;font-weight:700}#mid{display:grid;align-content:center;min-width:84px!important}#clock{font-size:26px;line-height:1}#shot{font-size:17px;line-height:1.15;color:var(--mut)}#shot.hot{color:#ff7a50}
 #sys{position:absolute;top:12px;right:12px;display:flex;gap:6px}#sys button{background:#14171bd9;min-width:44px;height:44px;border-radius:6px;padding:0 12px;font-size:14px}
 #me{position:absolute;left:12px;top:12px;background:#14171bd9;border-radius:6px;padding:7px 12px;width:178px;font-size:13px;line-height:1.3}#me b{display:block;font:700 24px/1 var(--num)}#me span{color:var(--mut)}
 .bar{height:5px;background:#ffffff2b;margin-top:5px}.bar i{display:block;height:100%;transform-origin:0 50%}#stam i{background:#dfe3e6}#hype i{background:var(--home)}
 #toast{position:absolute;top:21%;left:0;right:0;text-align:center;font:700 clamp(34px,6vw,58px)/1.1 var(--disp);text-shadow:0 2px 14px #000c;opacity:0}#toast.sm{font:600 clamp(18px,2.6vw,24px)/1.3 "IBM Plex Sans KR",sans-serif}#toast.on{animation:tt 1.2s both}@keyframes tt{0%{opacity:0;transform:translateY(12px)}12%,75%{opacity:1;transform:none}100%{opacity:0}}
-#cut{position:absolute;left:max(4vw,16px);bottom:19%;padding-left:16px;border-left:4px solid var(--home);opacity:0;text-shadow:0 2px 16px #000c}#cut.t1{border-color:#c9ced4}#cut span{display:block;font:600 18px/1.2 var(--num)}#cut b{display:block;font:700 clamp(40px,8vh,68px)/1.05 var(--disp)}#cut.on{animation:ct 1.3s both}@keyframes ct{0%{opacity:0;transform:translateX(-30%)}14%{opacity:1;transform:none}76%{opacity:1;transform:translateX(1.5%)}100%{opacity:0;transform:translateX(12%)}}
+#cut{position:absolute;left:max(4vw,16px);bottom:19%;padding-left:16px;border-left:5px solid var(--c0);opacity:0;text-shadow:0 2px 16px #000c}#cut.t1{border-color:var(--c1)}#cut span{display:block;font:600 18px/1.2 var(--num)}#cut b{display:block;font:700 clamp(40px,8vh,68px)/1.05 var(--disp)}#cut.on{animation:ct 1.3s both}@keyframes ct{0%{opacity:0;transform:translateX(-30%)}14%{opacity:1;transform:none}76%{opacity:1;transform:translateX(1.5%)}100%{opacity:0;transform:translateX(12%)}}
 #tip{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);background:#14171bd9;border-radius:6px;padding:6px 14px;font-size:15px;white-space:nowrap}
 #meter{position:absolute;width:12px;height:108px;background:#14171bd9;padding:2px;left:0;top:0;border-radius:3px}#meter div{position:relative;height:100%;background:#ffffff24}#meter i{position:absolute;left:0;right:0;bottom:0;background:var(--w)}#meter u{position:absolute;left:0;right:0;background:#3ddc84}
 #acts{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(6,auto);gap:5px}#acts button{background:#14171bd9;border-radius:6px;min-height:46px;padding:3px 12px;font-size:13px;line-height:1.2}#acts kbd{display:block;font:700 18px/1.1 var(--num)}#acts .main,#acts .dn{background:var(--home)}#acts .off{opacity:.45}
 #stick{position:absolute;left:18px;bottom:18px;width:128px;height:128px;border-radius:50%;background:#14171b99;display:none;touch-action:none}#stick i{position:absolute;left:37px;top:37px;width:54px;height:54px;border-radius:50%;background:#f2f0eacc}
 .touch #stick{display:block}.touch #acts{grid-template-columns:repeat(3,72px);gap:7px}.touch #acts kbd{display:none}.touch #acts button{height:64px;padding:2px;font-size:14px;font-weight:600}.touch #tip{bottom:auto;top:88px}
 #sheet{display:grid;place-items:center;background:#0b0d10c9;padding:16px;overflow:auto;pointer-events:auto}#sheet>div{background:var(--g);border-radius:10px;padding:22px 24px;width:min(660px,100%)}#sheet h2{margin:0 0 10px;font:700 36px/1.1 var(--disp)}#sheet p{margin:0 0 12px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}th,td{padding:6px 4px;text-align:right;border-bottom:1px solid #ffffff1c}th{font-weight:400;color:var(--mut)}th:first-child,td:first-child{text-align:left}tr.t0 td:first-child{color:#ff8a66;font-weight:600}tr.t1 td:first-child{color:#c9ced4;font-weight:600}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}th,td{padding:6px 4px;text-align:right;border-bottom:1px solid #ffffff1c}th{font-weight:400;color:var(--mut)}th:first-child,td:first-child{text-align:left}tr td:first-child{font-weight:600}tr.t0 td:first-child{border-left:5px solid var(--c0);padding-left:9px}tr.t1 td:first-child{border-left:5px solid var(--c1);padding-left:9px}.cup{margin:0 0 14px}.cup td{text-align:center}.cup td:first-child{color:var(--mut);font-weight:400}.cup .w{font-weight:700;color:#ffb38f}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}dt{font:700 19px/1.3 var(--num)}dd{margin:0}.btns{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}.btns button{min-height:48px;padding:0 22px;border-radius:6px;background:#2b3138;font-weight:600}.btns .p{background:var(--home)}
 #load{display:grid;place-items:center;align-content:center;gap:14px;background:#0b0d10}#load b{font:700 clamp(44px,9vw,84px)/1 var(--disp)}#load div{width:min(320px,70vw);height:4px;background:#ffffff22}#load i{display:block;height:100%;background:var(--home);transform:scaleX(0);transform-origin:0 50%}#load span{color:var(--mut);font-size:15px}
 @media(max-width:640px){#me{width:124px;padding:6px 9px}#me b{font-size:20px}#board{top:88px}#board>div{min-width:46px;font-size:30px}#mid{min-width:66px!important}#clock{font-size:20px!important}#shot{font-size:14px!important}#sys button{padding:0 8px;font-size:13px}#b-snd{display:none}.touch #acts{grid-template-columns:repeat(3,62px);right:10px;gap:6px}#stick{left:10px;width:112px;height:112px}#stick i{left:29px;top:29px}.touch #tip{top:148px}#tip{white-space:normal;width:max-content;max-width:92vw}table{font-size:13px}#sheet>div{padding:18px 14px}}
 </style>
 <div id="hud" class="layer" hidden><div id="me"><b id="mname"></b><span id="mpos"></span><div class="bar" id="stam" title="배터리"><i></i></div><div class="bar" id="hype" title="기세"><i></i></div></div>
-  <div id="board"><div id="s0">0</div><div id="mid"><span id="clock">3:00</span><span id="shot">20</span></div><div id="s1">0</div></div>
+  <div id="board"><div id="b0"><small id="n0"></small><b id="s0">0</b></div><div id="mid"><span id="clock">3:00</span><span id="shot">20</span></div><div id="b1"><small id="n1"></small><b id="s1">0</b></div></div>
   <div id="sys"><button id="b-cam">시점 추격</button><button id="b-snd">소리 끄기</button><button id="b-pause">멈춤</button></div>
   <div id="cut"><span></span><b></b></div><div id="toast" role="status"></div><div id="tip"></div><div id="meter" hidden><div><i></i><u></u></div></div><div id="stick" class="hit"><i></i></div><div id="acts"></div></div>
 <div id="sheet" class="layer" hidden><div></div></div>
 <div id="load" class="layer"><b>TORQUE 3x3</b><div><i></i></div><span>불러오는 중</span></div>
 <script src="../vendor/three.min.js"></script>
-<script src="js/sim.js"></script><script src="js/kit.js"></script><script src="js/motion.js"></script><script src="js/urdf.js"></script><script src="js/stage.js"></script><script src="js/places.js"></script><script src="js/sound.js"></script><script src="js/main.js"></script>
+<script src="js/sim.js"></script><script src="js/kit.js"></script><script src="js/motion.js"></script><script src="js/urdf.js"></script><script src="js/human.js"></script><script src="js/stage.js"></script><script src="js/places.js"></script><script src="js/sound.js"></script><script src="js/main.js"></script>
 </body>
 </html>

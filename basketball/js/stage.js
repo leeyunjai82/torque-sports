@@ -31,7 +31,7 @@ function floorTex(){return canvasTex(PX,PZ,(g,w,h)=>{
   arc(ARC);g.stroke();g.beginPath();g.arc(X(0),Zz(0),1.25*PK,0,PI);g.stroke();for(const q of[-1,1])for(const z of[1.1,2,2.9,3.8]){g.fillStyle='#f4f2ec';g.fillRect(X(q*2.45)+(q<0?-.16*PK:0),Zz(z),.16*PK,.05*PK)}
   g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f4f2ec';g.font=`700 ${.62*PK}px "Saira Condensed","Arial Narrow",sans-serif`;g.save();g.translate(X(0),Zz(3.35));g.fillText('TORQUE',0,0);g.restore();
   g.fillStyle='rgba(27,29,32,.9)';g.font=`700 ${1.25*PK}px "Saira Condensed","Arial Narrow",sans-serif`;g.fillText('TORQUE 3x3',X(0),Zz(8.75));
-  g.fillStyle='#f4f2ec';g.font=`700 ${.5*PK}px "Saira Condensed","Arial Narrow",sans-serif`;for(const q of[-1,1]){g.save();g.translate(X(q*7.95),Zz(4.6));g.rotate(-q*PI/2);g.fillText('HUMANOID BASKETBALL',0,0);g.restore()}
+  g.fillStyle='#f4f2ec';g.font=`700 ${.5*PK}px "Saira Condensed","Arial Narrow",sans-serif`;for(const q of[-1,1]){g.save();g.translate(X(q*7.95),Zz(4.6));g.rotate(-q*PI/2);g.fillText('STREET BASKETBALL',0,0);g.restore()}
   // 신발 자국과 잔흠집
   for(let i=0;i<260;i++){g.strokeStyle=`rgba(30,22,16,${.05+R()*.08})`;g.lineWidth=1+R()*2.5;g.beginPath();g.arc(X((R()-.5)*13),Zz(R()*9-1),(.1+R()*.5)*PK,R()*7,R()*7+.4);g.stroke()}})}
 /* 야외 코트: 아스팔트 위 도장 */
@@ -78,13 +78,14 @@ const cars=[],beams=[],crowd={m:[],d:[]},led={};
 const ledTex=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return{c,g:c.getContext('2d'),t,w,h}};
 const ledMat=(t,k)=>{const m=new T.MeshBasicMaterial({map:t,color:new T.Color(k,k,k)});return m};
 /* 대형 화면: 점수와 남은 시간, 방금 득점한 로봇 */
+const ledC=t=>{const c=new T.Color(S.teams[t].c),h={};c.getHSL(h);return'#'+c.setHSL(h.h,min(1,h.s*1.15),max(.58,h.l)).getHexString()};
 function drawLed(){const L=led.main;if(!L)return;const g=L.g,w=L.w,h=L.h,on=S.mode==='play',key=[on,S.score[0],S.score[1],Math.ceil(S.clock),S.ot,S.phase==='dead'?S.scorer?.ch.n:''].join();if(key===L.key)return;L.key=key;
   const F_=(s,z)=>`700 ${z}px "Saira Condensed","Arial Narrow",sans-serif`;g.fillStyle='#07080a';g.fillRect(0,0,w,h);g.textBaseline='middle';
   for(let i=0;i<26;i++){g.fillStyle=`rgba(224,74,18,${.05+.012*i})`;g.beginPath();const x=w*.03+i*w*.0385;g.moveTo(x,h);g.lineTo(x+h*.62,0);g.lineTo(x+h*.62+5+i*.5,0);g.lineTo(x+5+i*.5,h);g.fill()}
   g.fillStyle='rgba(7,8,10,.62)';g.fillRect(0,0,w,h);g.textAlign='center';
-  if(!on){g.fillStyle='#f4f2ec';g.font=F_('',h*.62);g.fillText('TORQUE 3x3',w/2,h*.5);g.font=F_('',h*.1);g.fillStyle='#ff6a2b';g.fillText('HUMANOID BASKETBALL',w/2,h*.88)}
-  else if(S.phase==='dead'&&S.scorer){g.fillStyle=S.scorer.team?'#c9ced4':'#ff6a2b';g.font=F_('',h*.58);g.fillText(S.scorer.ch.n.toUpperCase(),w/2,h*.45);g.fillStyle='#f4f2ec';g.font=F_('',h*.2);g.fillText('+'+B.pts,w/2,h*.83)}
-  else{g.font=F_('',h*.74);g.fillStyle='#ff6a2b';g.fillText(S.score[0],w*.23,h*.5);g.fillStyle='#e6e9ec';g.fillText(S.score[1],w*.77,h*.5);const t=Math.ceil(S.clock);g.fillStyle='#f4f2ec';g.font=F_('',h*.34);g.fillText(S.ot?'OT':(t/60|0)+':'+String(t%60).padStart(2,'0'),w/2,h*.44);g.font=F_('',h*.11);g.fillStyle='#8f969d';g.fillText('TORQUE 3x3',w/2,h*.74)}
+  if(!on){g.fillStyle='#f4f2ec';g.font=F_('',h*.62);g.fillText('TORQUE 3x3',w/2,h*.5);g.font=F_('',h*.1);g.fillStyle='#ff6a2b';g.fillText('STREET BASKETBALL',w/2,h*.88)}
+  else if(S.phase==='dead'&&S.scorer){g.fillStyle=ledC(S.scorer.team);g.font=F_('',h*.58);g.fillText(S.scorer.ch.n.toUpperCase(),w/2,h*.45);g.fillStyle='#f4f2ec';g.font=F_('',h*.2);g.fillText('+'+B.pts,w/2,h*.83)}
+  else{g.font=F_('',h*.74);g.fillStyle=ledC(0);g.fillText(S.score[0],w*.23,h*.5);g.fillStyle=ledC(1);g.fillText(S.score[1],w*.77,h*.5);const t=Math.ceil(S.clock);g.fillStyle='#f4f2ec';g.font=F_('',h*.34);g.fillText(S.ot?'OT':(t/60|0)+':'+String(t%60).padStart(2,'0'),w/2,h*.44);g.font=F_('',h*.11);g.fillStyle='#8f969d';g.fillText('TORQUE 3x3',w/2,h*.74)}
   // LED 화소 격자
   g.fillStyle='rgba(0,0,0,.3)';for(let x=0;x<w;x+=4)g.fillRect(x,0,1,h);for(let y=0;y<h;y+=4)g.fillRect(0,y,w,1);L.t.needsUpdate=true}
 function makeCity(){
@@ -155,7 +156,7 @@ function makeProps(){const bt=canvasTex(1024,512,(g,w,h)=>{g.fillStyle='#b8541f'
   const flat=(g,c,o,map)=>{const m=new T.Mesh(g,new T.MeshBasicMaterial({color:c,map,transparent:true,opacity:o,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));m.rotation.x=-PI/2;m.position.y=.012;scene.add(m);dyn.push(m);return m};
   ring=flat(new T.RingGeometry(.46,.48,72),new T.Color(1.5,.42,.1),.95);land=flat(new T.RingGeometry(.26,.31,48),new T.Color(2,2,2),.9);
   tri=new T.Mesh(new T.ConeGeometry(.05,.085,4),new T.MeshBasicMaterial({color:new T.Color(1.7,.5,.14)}));tri.rotation.x=PI;scene.add(tri);
-  for(let i=0;i<13;i++)blobs.push(flat(new T.PlaneGeometry(1,1),'#000000',.5,softT));
+  for(let i=0;i<25;i++)blobs.push(flat(new T.PlaneGeometry(1,1),'#000000',.5,softT));
   for(let i=0;i<10;i++){const m=new T.Sprite(new T.SpriteMaterial({map:softT,color:'#b9b3a8',transparent:true,opacity:0,depthWrite:false}));m.life=0;scene.add(m);puffs.push(m)}
   const N=60,g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*6),3));sparks=new T.LineSegments(g,new T.LineBasicMaterial({color:new T.Color(6,3.4,1.2),transparent:true}));sparks.frustumCulled=false;sparks.d=[...Array(N)].map(()=>({p:V(0,-9,0),v:V(),l:0}));scene.add(sparks);dyn.push(ball,tri,sparks,...puffs)}
 fx.puff=(x,z)=>{for(let k=0;k<2;k++){const m=puffs.find(q=>q.life<=0);if(m){m.life=1;m.position.set(x+(R()-.5)*.3,.08,z+(R()-.5)*.3)}}};

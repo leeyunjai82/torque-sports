@@ -10,11 +10,24 @@ const CH=[
  {id:'h2',n:'H2',mk:'Unitree',pos:'센터',tag:'덩크',rank:2,h:2.06,w:1.12,spd:5,three:2,mid:5,ins:10,drb:3,stl:3,blk:8,reb:9,dunk:1,win:2},
  {id:'x2',n:'X2',mk:'AgiBot',pos:'가드',tag:'스틸',rank:0,h:1.78,w:.95,spd:10,three:7,mid:6,ins:6,drb:8,stl:10,blk:3,reb:4,dunk:0,win:1},
  {id:'k1',n:'Sapiens',mk:'ROBOTIS',pos:'포워드',tag:'돌파',rank:1,h:1.86,w:.96,spd:8,three:7,mid:8,ins:8,drb:8,stl:6,blk:5,reb:6,dunk:1,win:0},
- {id:'tk',n:'Tienkung',mk:'X-Humanoid',pos:'센터',tag:'블록',rank:2,h:2.04,w:1.1,spd:6,three:4,mid:6,ins:8,drb:4,stl:4,blk:10,reb:8,dunk:1,win:2}];
+ {id:'tk',n:'Tienkung',mk:'X-Humanoid',pos:'센터',tag:'블록',rank:2,h:2.04,w:1.1,spd:6,three:4,mid:6,ins:8,drb:4,stl:4,blk:10,reb:8,dunk:1,win:2},
+ {id:'leo',n:'레오',mk:'도크사이드',pos:'가드',tag:'돌파',rank:0,h:1.82,w:.94,spd:10,three:6,mid:7,ins:7,drb:9,stl:7,blk:3,reb:4,dunk:0,win:0,hm:1,top:'tank',hair:'#15100e'},
+ {id:'maya',n:'마야',mk:'도크사이드',pos:'슈터',tag:'3점슛',rank:1,h:1.80,w:.9,spd:8,three:10,mid:9,ins:5,drb:7,stl:7,blk:3,reb:4,dunk:0,win:1,hm:1,top:'tee',hair:'#241814'},
+ {id:'bruno',n:'브루노',mk:'도크사이드',pos:'센터',tag:'골밑',rank:2,h:2.03,w:1.2,spd:5,three:3,mid:5,ins:10,drb:3,stl:3,blk:8,reb:10,dunk:1,win:2,hm:1,top:'tank'},
+ {id:'jun',n:'준',mk:'힐탑',pos:'가드',tag:'스틸',rank:0,h:1.79,w:.92,spd:9,three:8,mid:7,ins:5,drb:9,stl:9,blk:2,reb:3,dunk:0,win:1,hm:1,top:'tee',hair:'#141214'},
+ {id:'kane',n:'케인',mk:'힐탑',pos:'포워드',tag:'중거리',rank:1,h:1.92,w:1.02,spd:7,three:8,mid:10,ins:7,drb:7,stl:5,blk:5,reb:6,dunk:1,win:0,hm:1,top:'hood',hair:'#3f2819'},
+ {id:'omar',n:'오마르',mk:'힐탑',pos:'센터',tag:'블록',rank:2,h:2.07,w:1.12,spd:6,three:4,mid:6,ins:9,drb:4,stl:4,blk:10,reb:8,dunk:1,win:2,hm:1,top:'tank'}];
+/* c: 화면 색, 로봇은 shell/sub/line 으로 도색 */
+const TEAMS=[
+ {id:'unit',n:'유니트리',s:'로봇',c:'#d9591f',m:['r1','g1','h2'],shell:'#b8461c',sub:'#1f2124',line:'#ddd4bf'},
+ {id:'ally',n:'연합 로봇',s:'로봇',c:'#1c6f73',m:['x2','k1','tk'],shell:'#174a4e',sub:'#c4bba4',line:'#d39a2c'},
+ {id:'dock',n:'도크사이드',s:'사람',c:'#8d2836',m:['leo','maya','bruno']},
+ {id:'hill',n:'힐탑',s:'사람',c:'#b5821f',m:['jun','kane','omar']}];
+const teamOf=id=>TEAMS.find(t=>t.id===id);
 
 const LV=[{react:.42,steal:.2,err:.12,block:.32,spd:.9,bite:.8},{react:.27,steal:.45,err:.08,block:.6,spd:.98,bite:.55},{react:.17,steal:.75,err:.05,block:.85,spd:1.05,bite:.3}];
 const RIM={y:3.05,r:.25},BR=.128,G=9.8,ARC=6.3,CX=7.3,Z0=-1.35,Z1=10.2,IDEAL=.46,SHOTMAX=.72,LIFT=.14;
-const opt={diff:0,sky:'coast',len:180,ctrl:'ball',keys:'arrow',pick:['r1','g1','h2']};
+const opt={diff:0,sky:'coast',len:180,ctrl:'ball',keys:'arrow',team:'dock',opp:'unit',cup:0};
 const S={mode:'menu',phase:'reset',t:0,pt:0,score:[0,0],clock:180,shot:20,poss:0,cleared:true,ctrl:null,hype:0,hypeT:0,call:0,slow:1,stop:0,shake:0,ot:false,net:0};
 const B={x:0,y:1,z:8,vx:0,vy:0,vz:0,state:'held',holder:null,t:0};
 let P=[];
@@ -30,12 +43,12 @@ const hit=(t,shake)=>{S.stop=max(S.stop,t);S.shake=max(S.shake,shake)};
 
 function mkPlayer(ch,team){return{ch,team,x:0,y:0,z:5,vx:0,vy:0,vz:0,face:PI,st:'move',t:0,cd:0,noCatch:0,stam:1,drib:0,hs:-1,rhythm:0,chain:0,land:0,scale:ch.h/1.9,
   ai:{tick:R()*.3,spotT:0,sx:0,sz:5,mode:'hold',modeT:1,side:R()<.5?-1:1,react:0},stat:{pts:0,fgm:0,fga:0,tpm:0,reb:0,ast:0,stl:0,blk:0}}}
-function newGame(ids,mode){
-  const h=ids.map(i=>CH.find(c=>c.id===i)),a=CH.filter(c=>!ids.includes(c.id)),by=(m,n)=>m.ch.rank-n.ch.rank;
+function newGame(ta,tb,mode,ctrl){
+  const h=teamOf(ta).m.map(i=>CH.find(c=>c.id===i)),a=teamOf(tb).m.map(i=>CH.find(c=>c.id===i)),by=(m,n)=>m.ch.rank-n.ch.rank;S.teams=[teamOf(ta),teamOf(tb)];
   P=[...h.map(c=>mkPlayer(c,0)).sort(by),...a.map(c=>mkPlayer(c,1)).sort(by)];
   for(let i=0;i<3;i++){P[i].mark=P[i+3];P[i+3].mark=P[i]}
   Object.assign(S,{mode,score:[0,0],clock:opt.len,hype:0,hypeT:0,ot:false,call:0,slow:1,stop:0,shake:0});
-  S.ctrl=mode==='play'?P.find(p=>p.ch.id===ids[0]):null;startReset(0,true)}
+  S.ctrl=mode==='play'?P[ctrl||0]:null;startReset(0,true)}
 const setP=ph=>{S.phase=ph;S.pt=0};
 function startReset(team,snap){
   S.poss=team;S.cleared=true;S.shot=20;setP('reset');
@@ -306,3 +319,6 @@ function step(dt){
     if(S.shot<=0&&h&&!shooting(h)){fx.toast('공격 시간 초과',S.poss);fx.sound('whistle');startReset(1-S.poss);return}
     if(S.clock<=0&&!S.ot&&B.state!=='shot'&&B.state!=='lob'&&!shooting(h)){if(S.score[0]===S.score[1]){S.ot=true;fx.toast('연장, 먼저 넣으면 승리',0,true)}else endGame()}}
   else if(S.phase==='dead'&&S.pt>1.9){if(S.ot||S.clock<=0){if(S.score[0]!==S.score[1])return endGame();S.ot=true}startReset(1-S.lastTeam)}}
+
+/* 화면 없이 경기를 끝까지 돌려 결과만 얻음 (토너먼트 반대편 경기) */
+function autoGame(a,b){const s0={...S},b0={...B},p0=P;newGame(a,b,'sim');for(let i=0;i<60*1500&&S.phase!=='over';i++){S.stop=0;step(1/60)}const r=S.score.slice();Object.assign(S,s0);Object.assign(B,b0);P=p0;return{a,b,score:r,win:r[0]>r[1]?a:b}}
