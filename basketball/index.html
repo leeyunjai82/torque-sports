@@ -17,7 +17,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 </head>
 <body>
 <style>
-#menu{display:flex;flex-direction:column;justify-content:flex-end}#panel header{display:flex;flex-wrap:wrap;gap:0 22px;align-items:baseline}
+#menu{display:flex;flex-direction:column;justify-content:flex-end}#panel nav{margin-left:auto;display:flex;gap:16px}#panel nav a{color:var(--w);font-size:15px;padding:8px 0;text-underline-offset:4px}#panel nav a:focus-visible{outline:2px solid #fff;outline-offset:2px}#panel header{display:flex;flex-wrap:wrap;gap:0 22px;align-items:baseline}
 #menu h1{margin:0;font:700 clamp(30px,4.6vh,44px)/1 var(--disp)}
 #panel{background:var(--g);padding:14px clamp(16px,3vw,40px) 14px;display:grid;gap:12px;pointer-events:auto;max-height:62vh;overflow:auto;touch-action:pan-y}
 #panel h2{margin:0;font:600 17px/1.3 inherit;font-family:inherit;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}#panel h2 small{font-weight:400;font-size:14px;color:var(--mut)}
@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 </style>
 <canvas id="view" aria-label="농구 경기장"></canvas>
 <div id="menu" class="layer">
-  <div id="panel"><header><h1>TORQUE 3x3</h1><h2>우리 팀 고르기<small id="pickmsg"></small></h2></header><div id="roster"></div>
+  <div id="panel"><header><h1>TORQUE 3x3</h1><h2>우리 팀 고르기<small id="pickmsg"></small></h2><nav><a href="../">종목</a><a href="../futsal/">풋살 하러 가기</a></nav></header><div id="roster"></div>
     <div id="row"><fieldset><legend>방식</legend><div class="seg" id="o-cup"></div></fieldset><fieldset><legend>상대 팀</legend><div class="seg" id="o-opp"></div></fieldset><fieldset><legend>상대 실력</legend><div class="seg" id="o-diff"></div></fieldset><fieldset><legend>경기장</legend><div class="seg" id="o-sky"></div></fieldset><fieldset><legend>경기 시간</legend><div class="seg" id="o-len"></div></fieldset><fieldset><legend>조작 대상</legend><div class="seg" id="o-ctrl"></div></fieldset><fieldset id="f-keys"><legend>키 배치</legend><div class="seg" id="o-keys"></div></fieldset><button id="go">경기 시작</button></div>
     <p id="credit">로봇 모델은 각 제조사가 공개한 URDF입니다. Unitree(BSD-3), ROBOTIS(Apache-2.0), AgiBot(Mulan PSL v2), X-Humanoid(BSD-3). 사람은 MakeHuman의 CC0 인체를 바탕으로 만든 가상 인물입니다. 키는 경기용으로 맞췄고, 제조사와 제휴한 게임은 아닙니다. 동작 데이터는 mocap.cs.cmu.edu에서 받았으며 NSF EIA-0196217 지원으로 만들어졌습니다.</p></div></div>
 <style>

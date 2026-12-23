@@ -5,7 +5,7 @@
 | 종목 | 경로 | 상태 |
 |---|---|---|
 | 3대3 농구 (TORQUE 3x3) | `basketball/` | 플레이 가능 |
-| 풋살 | | 예정 |
+| 4대4 풋살 | `futsal/` | 플레이 가능 |
 
 ## 실행
 
@@ -31,17 +31,25 @@ python3 -m http.server 8000
 | W | 기세 | 기세 |
 | C | 시점 전환 | 시점 전환 |
 
+## 풋살 조작
+
+| 키 | 공격 | 수비 |
+|---|---|---|
+| 방향키 / Shift | 이동 / 질주 | 이동 / 질주 |
+| D | 슛 (누르고 있다가 떼기, 위아래 방향으로 구석 선택) | 헤딩 |
+| S | 패스 (질주 중이면 띄운 패스) | 선수 전환 |
+| A | 개인기 | 태클 (질주 중이면 슬라이딩) |
+| Space | 개인기 | |
+| W | 기세 | 기세 |
+| C | 시점 전환 | 시점 전환 |
+
 ## 구조
 
-| 파일 | 역할 |
+| 경로 | 역할 |
 |---|---|
-| `basketball/js/sim.js` | 규칙, 물리, AI |
-| `basketball/js/urdf.js` | URDF 로봇, IK |
-| `basketball/js/human.js` | 사람 선수, 옷, 스킨 메시 |
-| `basketball/js/motion.js` | 동작 생성, 모션캡처 재생 |
-| `basketball/js/stage.js`, `places.js` | 렌더링, 경기장 |
-| `basketball/js/main.js`, `sound.js` | 화면, 입력, 소리 |
-| `data/` | 로봇·사람 메시, 피부, 모션 데이터 (종목 공용) |
+| `engine/` | 종목 공용: 선수 명단, 재질, 동작, URDF 로봇, 사람 선수, 경기장, 소리, 메뉴와 토너먼트 |
+| `basketball/js/`, `futsal/js/` | 종목별: 규칙과 AI(`sim.js`), 코트(`court.js`, `pitch.js`), 화면(`main.js`), 풋살 동작(`moves.js`) |
+| `data/` | 로봇·사람 메시, 피부, 모션 데이터 |
 | `vendor/` | three.js |
 
 ## 외부 자료

@@ -9,14 +9,14 @@ let F=[],lineup=[],CUP=null;const orb={y:.0,p:.11,d:6.4,ty:0,tp:.11,td:6.4,x:0,h
 function clearFigs(){for(const k in cache)scene.remove(cache[k].root)}
 function place(f){f.cur=null;f.qp=f.pd=f.el=f.fa=null;if(!f.human)f.q.set(f.q0);f.key='';f.aF=f.aS=f.sx=f.sz=f.wF=0;scene.add(f.root);return f}
 /* 네 팀을 한 화면에: 가로 화면은 한 줄, 세로 화면은 두 줄 */
-const tall=()=>innerWidth<innerHeight,spot=k=>tall()?[[-1.12,1.12][k%2],k<2?3.7:6.1]:[(k-1.5)*2.52,5.2];
+const tall=()=>innerWidth<innerHeight,spot=k=>tall()?[[-1.12,1.12][k%2],k<2?2.5:6.3]:[(k-1.5)*2.52,5.2];
 function setLineup(){clearFigs();lineup=TEAMS.flatMap((t,k)=>t.m.map((c,i)=>{const ch=CH.find(q=>q.id===c),p=mkPlayer(ch,0),[x,z]=spot(k),on=t.id===opt.team;Object.assign(p,{x:x+[-.68,0,.68][[1,0,2][i]]*(tall()?.82:1),z:z+[.0,-.28,-.42][i]+(on&&!tall()?.75:0),face:-x*.05,md:'menu',sel:1});return{p,k,f:place(fig(ch))}}))}
 
 /* 카메라 */
 const cP=V(0,3,14),cL=V(0,1.4,2),wP=V(),wL=V();let cF_=42;
 function camera(dt){
   if(S.mode==='menu'){const k=1-exp(-6*dt);orb.y=lerp(orb.y,orb.ty,k);orb.p=lerp(orb.p,orb.tp,k);orb.d=lerp(orb.d,orb.td,k);orb.x=lerp(orb.x,orb.tx,k);orb.h=lerp(orb.h,orb.th,k);
-    const ph=$('#panel').offsetHeight,H=innerHeight,vis=max(.3,1-ph/H),hw=tall()?2.15:5.2,need=hw/(cam.aspect*Math.tan(21*PI/180)),d=max(tall()?orb.d:4,need,(tall()?1.75:1.25)/(vis*Math.tan(21*PI/180)));
+    const ph=$('#panel').offsetHeight,H=innerHeight,vis=max(.3,1-ph/H),hw=tall()?2.15:5.2,need=hw/(cam.aspect*Math.tan(21*PI/180)),d=max(tall()?orb.d:4,need,(tall()?2.0:1.25)/(vis*Math.tan(21*PI/180)));
     cP.set(orb.x+sin(orb.y)*cos(orb.p)*d,orb.h+sin(orb.p)*d,5.3+cos(orb.y)*cos(orb.p)*d);cP.y=max(.25,cP.y);cL.set(orb.x,orb.h,5.3);cF_=42;cam.setViewOffset(innerWidth,H,0,ph/2-6,innerWidth,H)}
   else{if(cam.view&&cam.view.enabled)cam.clearViewOffset();const h=B.holder||B,c=S.ctrl||h,nar=cam.aspect<1,sl=S.slowT>0;
     if(opt.cam==='free'){orb.y=lerp(orb.y,orb.ty,1-exp(-10*dt));orb.p=lerp(orb.p,orb.tp,1-exp(-10*dt));orb.d=lerp(orb.d,orb.td,1-exp(-10*dt));wL.set(c.x,1.15,c.z);wP.set(c.x+sin(orb.y)*cos(orb.p)*orb.d,max(.3,1.15+sin(orb.p)*orb.d),c.z+cos(orb.y)*cos(orb.p)*orb.d)}
@@ -85,7 +85,7 @@ fx.over=()=>setTimeout(()=>{if(S.phase!=='over'||S.mode!=='play')return;const sc
 function play(){audio();AC?.resume?.();paused=false;sheet.hidden=true;$('#menu').hidden=true;$('#hud').hidden=false;document.activeElement?.blur();KEY.q={};down.clear();axes();save();S.t=0;S.slowT=0;
   const b=CUP?(CUP.r?CUP.fin.b:CUP.semi[0].b):opt.opp;newGame(opt.team,b,'play',opt.ctrl==='ball'?0:+opt.ctrl[1]);S.teams.forEach((t,i)=>document.body.style.setProperty('--c'+i,t.c));$('#n0').textContent=S.teams[0].n;$('#n1').textContent=S.teams[1].n;
   clearFigs();F=P.map(p=>place(fig(p.ch)));gameStart();$('#b-cam').textContent='시점 '+CAMS.find(c=>c[0]===opt.cam)[1];if(opt.cam==='free'){orb.ty=0;orb.tp=.28;orb.td=6.5}fx.sound('whistle');if(CUP)fx.toast(CUP.r?'결승':'준결승',0)}
-function toMenu(){CUP=null;paused=false;sheet.hidden=true;$('#menu').hidden=false;$('#hud').hidden=true;S.mode='menu';S.phase='live';S.shake=0;Object.assign(orb,{ty:0,tp:.11,td:6.4,th:1.02});orb.tx=orb.x=0;orb.tp=orb.p=tall()?.3:.11;setLineup();roster()}
+function toMenu(){CUP=null;paused=false;sheet.hidden=true;$('#menu').hidden=false;$('#hud').hidden=true;S.mode='menu';S.phase='live';S.shake=0;Object.assign(orb,{ty:0,tp:.11,td:6.4,th:1.02});orb.tx=orb.x=0;orb.tp=orb.p=tall()?.44:.11;setLineup();roster()}
 function roster(){$('#roster').innerHTML=TEAMS.map(t=>`<button data-c="${t.id}" aria-pressed="${opt.team===t.id}" style="--t:${t.c}"><small>${t.s}</small><b>${t.n}</b><span>${t.m.map(i=>CH.find(c=>c.id===i).n).join(' · ')}</span></button>`).join('');$('#go').textContent=opt.cup?'토너먼트 시작':'경기 시작';$('#pickmsg').textContent=opt.cup?'준결승 상대는 추첨입니다':`${nmOf(opt.team)} 대 ${nmOf(opt.opp)}`;$('#o-opp').parentElement.hidden=!!opt.cup}
 function chooseTeam(id){const old=opt.team;opt.team=id;if(opt.opp===id)opt.opp=old!==id?old:'';fixTeams();setLineup();segs();roster();save()}
 $('#roster').onclick=e=>{const b=e.target.closest('button');if(b){chooseTeam(b.dataset.c);$(`[data-c=${b.dataset.c}]`).focus()}};
@@ -97,7 +97,7 @@ let prev=0,acc=0,ft=16,fn=0;
 function frame(now){requestAnimationFrame(frame);if(window.GAME.test)return;const raw=now-prev,dt=min(.05,raw/1000||0);prev=now;if(paused||document.hidden)return;
   if(raw<200){ft=lerp(ft,raw,.04);if(++fn>110&&ft>27&&Q.level>0){Q.level--;fn=0;ft=16;refl.on.value=Q.level>0?1:0;size()}}
   if(S.mode==='play'){if(S.stop>0){S.stop-=dt}else{S.slowT=max(0,(S.slowT||0)-dt);S.slow=S.slowT>0?.42:1;aim();acc+=dt*S.slow;while(acc>=1/60){step(1/60);acc-=1/60}}draw(S.stop>0?0:dt);hud()}else draw(dt)}
-function boot(){initStage($('#view'));size();setSky(SKY[opt.sky]?opt.sky:(opt.sky='coast'));addEventListener('resize',()=>{size();if(S.mode==='menu')toMenu()});segs();toMenu();$('#load').hidden=true;Object.assign(window.GAME,{ready:true});requestAnimationFrame(frame)}
+function boot(){initStage($('#view'));size();setSky(SKY[opt.sky]?opt.sky:(opt.sky='coast'));let wasTall=tall();addEventListener('resize',()=>{size();if(S.mode==='menu'&&tall()!==wasTall){wasTall=tall();toMenu()}});segs();toMenu();$('#load').hidden=true;Object.assign(window.GAME,{ready:true});requestAnimationFrame(frame)}
 window.GAME={test:!!window.STILL,S,B,get P(){return P},get F(){return F},get CUP(){return CUP},step,draw,hud,play,opt,KEY,newGame,autoGame,setSky,size,orb,Q,refl,toMenu,aim,camera,cP,cL,lineup:()=>lineup};
 addEventListener('DOMContentLoaded',async()=>{const bar=$('#load i'),tx=$('#load span'),ALL=SPORT.bytes;let got=0;const add=n=>{got+=n;bar.style.transform=`scaleX(${min(1,got/ALL)})`;tx.textContent=`선수 모델 받는 중 ${(got/1e6).toFixed(1)} MB`};
   try{await Promise.all([loadRobots(add),loadPeople(add,SPORT.people),Promise.race([Promise.all(['700 40px "IBM Plex Sans KR"','700 40px "Saira Condensed"'].map(f=>document.fonts.load(f,'토크TORQUE0'))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{})]);

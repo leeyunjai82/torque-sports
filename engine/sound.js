@@ -8,7 +8,8 @@ function tone(t,d,f0,f1,g,type='sine'){const o=AC.createOscillator(),v=AC.create
 fx.sound=(n,v=1)=>{if(!AC||mute||S.mode!=='play')return;const t=AC.currentTime;
   ({bounce(){tone(t,.12,190,80,.5*v);noise(t,.04,900,1,.12*v)},swish(){noise(t,.34,3800,.7,.5)},rim(){tone(t,.3,520,500,.22*v,'triangle');tone(t,.22,1290,1270,.1*v)},board(){tone(t,.12,240,150,.35,'triangle');noise(t,.05,700,1,.2)},
    servo(){tone(t,.1,320+R()*120,620,.02,'sawtooth')},squeak(){tone(t,.09,1500,2300,.04,'sawtooth')},pass(){noise(t,.1,1400,1,.2)},block(){noise(t,.12,500,.8,.7);tone(t,.14,160,70,.5)},dunk(){tone(t,.4,120,45,.9);tone(t,.5,410,380,.3,'triangle');noise(t,.25,300,.6,.6)},
-   cheer(){for(let i=0;i<5;i++)noise(t+i*.09,.7,700+i*260,1.2,.1)},whistle(){for(let i=0;i<3;i++)tone(t+i*.12,.11,2350,2500,.1,'square')},go(){tone(t,.12,660,660,.12,'triangle')}})[n]?.()};
+   cheer(){for(let i=0;i<5;i++)noise(t+i*.09,.7,700+i*260,1.2,.1)},whistle(){for(let i=0;i<3;i++)tone(t+i*.12,.11,2350,2500,.1,'square')},go(){tone(t,.12,660,660,.12,'triangle')},
+   kick(){tone(t,.09,150,62,.75*v);noise(t,.05,1500,.8,.4*v)},touch(){noise(t,.03,700,1,.09)},slide(){noise(t,.38,1100,.5,.3)},net(){noise(t,.4,2600,.6,.45)}})[n]?.()};
 function music(){ // 직접 만든 16스텝 루프
   let i=0,next=AC.currentTime+.1;const sp=60/88/4,bass=[38,0,0,0,38,0,41,0,0,45,0,0,43,0,41,0],pl=[62,0,0,65,0,0,69,0,0,0,67,0,65,0,0,60],mf=m=>440*2**((m-69)/12);
   setInterval(()=>{if(AC.state!=='running')return;if(next<AC.currentTime)next=AC.currentTime+.05;

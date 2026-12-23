@@ -2,10 +2,23 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TORQUE Sports</title>
-<meta http-equiv="refresh" content="0; url=basketball/">
-<link rel="canonical" href="basketball/">
+<meta name="description" content="사람 두 팀과 휴머노이드 로봇 두 팀이 겨루는 3D 스포츠 게임. 3대3 농구와 4대4 풋살을 브라우저에서 바로 즐깁니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;700&family=Saira+Condensed:wght@700&display=swap">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#14171b;color:#f2f0ea;font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{padding:18px clamp(16px,3vw,40px)}h1{margin:0;font:700 clamp(30px,4vw,44px)/1 "Saira Condensed","IBM Plex Sans KR",sans-serif}
+main{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+a{position:relative;display:flex;align-items:flex-end;min-height:min(74vh,720px);padding:clamp(16px,3vw,40px);color:#fff;text-decoration:none;background-size:cover;background-position:center;overflow:hidden}
+a::before{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(#0b0d1000,#0b0d10e6)}a:focus-visible{outline:4px solid #fff;outline-offset:-8px}a:hover b{text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:4px}
+span{position:relative}b{display:block;font-size:clamp(34px,5vw,64px);line-height:1.1}small{font-size:17px}
+#b{background-image:url(img/basketball.jpg)}#f{background-image:url(img/futsal.jpg)}
+@media(max-width:700px){main{grid-template-columns:1fr}a{min-height:42vh}}
+</style>
 </head>
-<body><a href="basketball/">TORQUE 3x3 열기</a></body>
+<body>
+<header><h1>TORQUE Sports</h1></header>
+<main><a id="b" href="basketball/"><span><b>농구</b><small>3대3, 한 골대</small></span></a><a id="f" href="futsal/"><span><b>풋살</b><small>4대4, 벽에 튕기는 케이지</small></span></a></main>
+</body>
 </html>

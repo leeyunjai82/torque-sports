@@ -40,7 +40,7 @@ function drawLed(){const L=led.main;if(!L)return;const g=L.g,w=L.w,h=L.h,on=S.mo
   for(let i=0;i<26;i++){g.fillStyle=`rgba(224,74,18,${.05+.012*i})`;g.beginPath();const x=w*.03+i*w*.0385;g.moveTo(x,h);g.lineTo(x+h*.62,0);g.lineTo(x+h*.62+5+i*.5,0);g.lineTo(x+5+i*.5,h);g.fill()}
   g.fillStyle='rgba(7,8,10,.62)';g.fillRect(0,0,w,h);g.textAlign='center';
   if(!on){g.fillStyle='#f4f2ec';g.font=F_('',h*.62);g.fillText(SPORT.title,w/2,h*.5);g.font=F_('',h*.1);g.fillStyle='#ff6a2b';g.fillText(SPORT.sub,w/2,h*.88)}
-  else if(S.phase==='dead'&&S.scorer){g.fillStyle=ledC(S.scorer.team);g.font=F_('',h*.58);g.fillText(S.scorer.ch.n.toUpperCase(),w/2,h*.45);g.fillStyle='#f4f2ec';g.font=F_('',h*.2);g.fillText('+'+B.pts,w/2,h*.83)}
+  else if(S.phase==='dead'&&S.scorer){g.fillStyle=ledC(S.scorer.team);g.font=F_('',h*.58);g.fillText(S.scorer.ch.n.toUpperCase(),w/2,h*.45);g.fillStyle='#f4f2ec';g.font=F_('',h*.2);g.fillText(B.pts?'+'+B.pts:'GOAL',w/2,h*.83)}
   else{g.font=F_('',h*.74);g.fillStyle=ledC(0);g.fillText(S.score[0],w*.23,h*.5);g.fillStyle=ledC(1);g.fillText(S.score[1],w*.77,h*.5);const t=Math.ceil(S.clock);g.fillStyle='#f4f2ec';g.font=F_('',h*.34);g.fillText(S.ot?'OT':(t/60|0)+':'+String(t%60).padStart(2,'0'),w/2,h*.44);g.font=F_('',h*.11);g.fillStyle='#8f969d';g.fillText(SPORT.title,w/2,h*.74)}
   // LED 화소 격자
   g.fillStyle='rgba(0,0,0,.3)';for(let x=0;x<w;x+=4)g.fillRect(x,0,1,h);for(let y=0;y<h;y+=4)g.fillRect(0,y,w,1);L.t.needsUpdate=true}
@@ -95,10 +95,10 @@ function makeLights(){for(const[l,x,y,z]of[[keyL,-7.4,9.7,8.6],[fillL,7.4,9.7,8.
    k+=sc*16.*smoothstep(.99955,.9998,s)*step(.001,cl);gl_FragColor=vec4(k,1.);}`});scene.add(new T.Mesh(new T.SphereGeometry(800,48,24),m));
 }
 let curK;function setSky(n){const k=curK=SKY[n]||SKY.match,pl=k.place||'arena';for(const q in PLACE)PLACE[q].visible=q===pl;
-  floorMesh.material.map=floorCache[pl]||(floorCache[pl]=SPORT.floors[pl]());floorMesh.material.needsUpdate=true;refl.rgh.value=k.rgh||0;refl.wood.value=pl==='arena'?1:0;refl.wet.value=k.wet||0;
+  floorMesh.material.map=floorCache[pl]||(floorCache[pl]=SPORT.floors[pl]());floorMesh.material.needsUpdate=true;refl.rgh.value=k.rgh||0;refl.wood.value=pl==='arena'?1:0;refl.wet.value=(k.wet||0)*(SPORT.matte?.45:1);if(SPORT.matte&&pl!=='arena')refl.rgh.value=.58;
   for(const c of'abc')sky.u[c].value.set(k[c]||'#050607');sky.u.cl.value=k.cl||0;sky.u.sc.value.set(k.sunc||'#000');if(k.dir){sky.u.sd.value.set(...k.dir).normalize();sunL.position.copy(sky.u.sd.value).multiplyScalar(42).add(V(0,0,3.5));sunL.target.position.set(0,0,3.5)}
   sunL.visible=!!k.sun;sunL.intensity=k.sun||0;sunL.color.set(k.sunc||'#fff');for(const[l,i]of[[keyL,k.key],[fillL,k.fill],[backA,k.back],[backB,k.backB]]){l.intensity=i;l.visible=i>0}
-  keyL.color.set(k.kc||'#fff1df');fillL.color.set(k.fc||'#e6eeff');hemi.intensity=k.h;hemi.color.set(k.hc||'#aab4c4');hemi.groundColor.set(k.hg||'#5a4630');beamU.k.value=k.beam;refl.gloss.value=k.gloss;scene.fog=new T.FogExp2(k.fog||'#0b0c0f',k.fd||.009);
+  keyL.color.set(k.kc||'#fff1df');fillL.color.set(k.fc||'#e6eeff');hemi.intensity=k.h;hemi.color.set(k.hc||'#aab4c4');hemi.groundColor.set(k.hg||'#5a4630');beamU.k.value=k.beam;refl.gloss.value=k.gloss*(SPORT.matte&&pl!=='arena'?(k.wet?.5:.12):1);scene.fog=new T.FogExp2(k.fog||'#0b0c0f',k.fd||.009);
   mF.uniforms.ex.value=k.ex||1.5;mF.uniforms.sat.value=k.sat||1;mF.uniforms.tn.value.set(...(k.tint||[1,1,1]));drawLed();
   // 실제 장면을 큐브맵으로 구워 금속·도장에 비치게 함
   scene.environment=null;const pm=new T.PMREMGenerator(gl),hid=dyn.filter(o=>o.visible);hid.forEach(o=>o.visible=false);refl.on.value=0;scene.position.y=-1.6;scene.updateMatrixWorld(true);envRT?.dispose();envRT=pm.fromScene(scene,.02,.1,400);scene.position.y=0;scene.updateMatrixWorld(true);hid.forEach(o=>o.visible=true);scene.environment=envRT.texture;refl.on.value=Q.level>0?1:0;envI=k.env;scene.traverse(o=>{for(const m of[].concat(o.material||[]))if('envMapIntensity'in m&&!m.fixEnv)m.envMapIntensity=envI*(m.userData.envK||1)});pm.dispose()}
