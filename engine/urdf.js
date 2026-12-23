@@ -42,8 +42,8 @@ function colors(R,tm){const col=h=>new T.Color(h);
     const ps=R.pal.map(p=>{const l=(p[0]+p[1]+p[2])/3,sat=max(...p)-min(...p);let shell=l>.55&&sat<.12;if(R.id==='tk')shell=b<0||/hip_yaw|knee|shoulder_yaw|shoulder_roll/.test(nm);
       if(shell)return[col(sub?tm.sub:tm.shell),.52,.05,-1];if(sat>.3)return[col(tm.line),.5,.1,-1];if(l>.3)return[col('#6f7378'),.42,1,0];return[col('#17181a'),.6,.2,0]});
     for(let i=0;i<n;i++){const[k,r,m,z]=ps[c[i]];C[i*3]=k.r;C[i*3+1]=k.g;C[i*3+2]=k.b;Q[i*3]=r;Q[i*3+1]=m;Q[i*3+2]=z}return[new T.BufferAttribute(C,3),new T.BufferAttribute(Q,3)]})}
-function robot(ch){const tm=TEAMS.find(t=>t.m.includes(ch.id)),mat=surfOf(tm);
-  const R=ROB[ch.id],f={R,root:new T.Group,base:new T.Group,g:[],q:new Float32Array(R.bones.length),pos:[],rot:[]};f.k=ch.h/R.H;f.root.scale.setScalar(f.k);f.root.add(f.base);f.base.matrixAutoUpdate=false;
+function robot(ch){let tm=TEAMS.find(t=>t.m.includes(ch.id)||t.gk===ch.id);if(tm.gk===ch.id)tm={...tm,id:tm.id+'k',shell:tm.gkc||'#8f9a2c',sub:'#1b1d20'};const mat=surfOf(tm);
+  const R=ROB[ch.rob||ch.id],f={R,root:new T.Group,base:new T.Group,g:[],q:new Float32Array(R.bones.length),pos:[],rot:[]};f.k=ch.h/R.H;f.root.scale.setScalar(f.k);f.root.add(f.base);f.base.matrixAutoUpdate=false;
   R.bones.forEach((b,i)=>{const g=new T.Group;g.matrixAutoUpdate=false;f.root.add(g);f.g.push(g)});const col=colors(R,tm);
   R.geo.forEach(({b,g},i)=>{const q=g.clone();q.index=g.index;q.attributes.position=g.attributes.position;q.attributes.normal=g.attributes.normal;q.setAttribute('color',col[i][0]);q.setAttribute('pbr',col[i][1]);const m=new T.Mesh(q,mat);m.castShadow=m.receiveShadow=true;(b<0?f.base:f.g[b]).add(m)});
   R.bones.forEach((b,i)=>{f.q[i]=clamp(/knee/.test(b.n)?.5:/hip_pitch|ankle_pitch/.test(b.n)?-.25:/elbow/.test(b.n)?(-b.lo>b.hi?-.7:.6):/shoulder_roll/.test(b.n)?(/left|_l$/.test(b.n)?.25:-.25):0,b.lo,b.hi)});f.q0=f.q.slice();
@@ -89,7 +89,7 @@ function applyRig(p,f,c,dt){
     const nm=v=>{const q=len3(v)||1;return v.map(x=>x/q)},W=palm(p,f.key,sg),st=f.pd||(f.pd=[[],[]]),kf=fresh?1:1-exp(-13*dt);st[s][0]=nm((st[s][0]||W[0]).map((x,i)=>lerp(x,W[0][i],kf)));const fa=sub3(t,e),tgF=W[1]?nm(W[1]):(()=>{const q=nm(fa);return[q[1],q[2],q[0]]})();st[s][1]=nm((st[s][1]||tgF).map((x,i)=>lerp(x,tgF[i],kf)));
     let nU=toU(st[s][0]);const dU=nm(toU(st[s][1])),kk=nU[0]*dU[0]+nU[1]*dU[1]+nU[2]*dU[2],n2=sub3(nU,dU.map(x=>x*kk));if(len3(n2)>.15)nU=nm(n2);const hd_=ch.at(-1);
     dls(f,ch,[{i:hd_,l:R.hand[s],p:t,w:6},{i:ch[R.el[s]],p:e,w:.8},{i:hd_,v:R.palm[s],to:nU,wv:.03},{i:hd_,v:R.fing[s],to:dU,wv:W[1]?.018:.006}],nW?tp:bp,nW?tR:bR,fresh?40:8,.02);cap(ch,p.st==='move'?13:19);chain(ch,nW?tp:bp,nW?tR:bR);
-    const w=ch.at(-1);f.hand[s]=add3(f.pos[w],mv3(f.rot[w],R.hand[s]))});
+    const w=ch.at(-1);f.hand[s]=add3(f.pos[w],mv3(f.rot[w],R.hand[s]));{const n=mv3(f.rot[w],R.palm[s]);(f.pal||(f.pal=[]))[s]=[n[1],n[2],n[0]]}});
   for(const[i,y]of R.head){const b=R.bones[i];f.q[i]=clamp(clamp(y?g('ny')-g('ty')*.7:g('nx'),b.lo,b.hi),qp[i]-(fresh?9:8*dt),qp[i]+(fresh?9:8*dt));qp[i]=f.q[i];const pp=b.p<0?bp:f.pos[b.p],pr=b.p<0?bR:f.rot[b.p];f.pos[i]=add3(pp,mv3(pr,b.x));f.rot[i]=mul3(mul3(pr,b.R),axis3(b.a,f.q[i]))}
   f.feet=R.leg.map(l=>{const q=f.pos[l.at(-1)];return[q[1],q[2],q[0]]});
   const setM=(o,x,r)=>{const m=o.matrix.elements,A=mul3(PMi,r),t=[x[1],x[2],x[0]];m[0]=A[0];m[1]=A[3];m[2]=A[6];m[3]=0;m[4]=A[1];m[5]=A[4];m[6]=A[7];m[7]=0;m[8]=A[2];m[9]=A[5];m[10]=A[8];m[11]=0;m[12]=t[0];m[13]=t[1];m[14]=t[2];m[15]=1;o.matrixWorldNeedsUpdate=true};
@@ -103,4 +103,6 @@ function animate(p,f,dt){
   const sF=sin(p.face),cF=cos(p.face),mvg=p.st==='move'||p.st==='drib';
   if(dt>0){const ax=clamp((p.vx-f.lx)/dt,-40,40),az=clamp((p.vz-f.lz)/dt,-40,40);f.lx=p.vx;f.lz=p.vz;f.aF=damp(f.aF||0,mvg?(ax*sF+az*cF)*.0028:0,7,dt);f.aS=damp(f.aS||0,mvg?(ax*cF-az*sF)*.0035:0,7,dt)}
   f.root.position.set(p.x,p.y,p.z);f.root.rotation.set(f.aF,p.face,-f.aS,'YXZ');(f.human?applyHuman:applyRig)(p,f,c,dt);f.root.updateMatrixWorld(true)}
+/* 손바닥에 얹힌 공의 중심 */
+const _pn=new T.Vector3,palmW=(f,s,out,r)=>{handW(f,s,out);_pn.set(...f.pal[s]).transformDirection(f.root.matrixWorld);return out.addScaledVector(_pn,r)};
 const handW=(f,s,out)=>f.root.localToWorld(out.set(f.hand[s][1],f.hand[s][2],f.hand[s][0]));

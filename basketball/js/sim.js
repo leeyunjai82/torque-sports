@@ -1,30 +1,5 @@
 'use strict';
 /* 경기 규칙 · 물리 · AI. 화면과 분리되어 있어 단독으로 돌릴 수 있습니다. */
-const R=Math.random,PI=Math.PI,{min,max,abs,hypot,sin,cos,sqrt,atan2,exp,floor}=Math;
-const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,damp=(a,b,k,dt)=>lerp(a,b,1-exp(-k*dt)),ease=t=>{t=clamp(t);return t*t*(3-2*t)};
-const angD=(a,b)=>{let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d};
-
-const CH=[
- {id:'r1',n:'R1',mk:'Unitree',pos:'가드',tag:'드리블',rank:0,h:1.76,w:.95,spd:9,three:6,mid:7,ins:5,drb:10,stl:7,blk:2,reb:3,dunk:0,win:0},
- {id:'g1',n:'G1',mk:'Unitree',pos:'슈터',tag:'3점슛',rank:1,h:1.84,w:.95,spd:7,three:10,mid:9,ins:5,drb:7,stl:6,blk:3,reb:5,dunk:0,win:1},
- {id:'h2',n:'H2',mk:'Unitree',pos:'센터',tag:'덩크',rank:2,h:2.06,w:1.12,spd:5,three:2,mid:5,ins:10,drb:3,stl:3,blk:8,reb:9,dunk:1,win:2},
- {id:'x2',n:'X2',mk:'AgiBot',pos:'가드',tag:'스틸',rank:0,h:1.78,w:.95,spd:10,three:7,mid:6,ins:6,drb:8,stl:10,blk:3,reb:4,dunk:0,win:1},
- {id:'k1',n:'Sapiens',mk:'ROBOTIS',pos:'포워드',tag:'돌파',rank:1,h:1.86,w:.96,spd:8,three:7,mid:8,ins:8,drb:8,stl:6,blk:5,reb:6,dunk:1,win:0},
- {id:'tk',n:'Tienkung',mk:'X-Humanoid',pos:'센터',tag:'블록',rank:2,h:2.04,w:1.1,spd:6,three:4,mid:6,ins:8,drb:4,stl:4,blk:10,reb:8,dunk:1,win:2},
- {id:'leo',n:'레오',mk:'도크사이드',pos:'가드',tag:'돌파',rank:0,h:1.82,w:.94,spd:10,three:6,mid:7,ins:7,drb:9,stl:7,blk:3,reb:4,dunk:0,win:0,hm:1,top:'tank',hair:'#15100e'},
- {id:'maya',n:'마야',mk:'도크사이드',pos:'슈터',tag:'3점슛',rank:1,h:1.80,w:.9,spd:8,three:10,mid:9,ins:5,drb:7,stl:7,blk:3,reb:4,dunk:0,win:1,hm:1,top:'tee',hair:'#241814'},
- {id:'bruno',n:'브루노',mk:'도크사이드',pos:'센터',tag:'골밑',rank:2,h:2.03,w:1.2,spd:5,three:3,mid:5,ins:10,drb:3,stl:3,blk:8,reb:10,dunk:1,win:2,hm:1,top:'tank'},
- {id:'jun',n:'준',mk:'힐탑',pos:'가드',tag:'스틸',rank:0,h:1.79,w:.92,spd:9,three:8,mid:7,ins:5,drb:9,stl:9,blk:2,reb:3,dunk:0,win:1,hm:1,top:'tee',hair:'#141214'},
- {id:'kane',n:'케인',mk:'힐탑',pos:'포워드',tag:'중거리',rank:1,h:1.92,w:1.02,spd:7,three:8,mid:10,ins:7,drb:7,stl:5,blk:5,reb:6,dunk:1,win:0,hm:1,top:'hood',hair:'#3f2819'},
- {id:'omar',n:'오마르',mk:'힐탑',pos:'센터',tag:'블록',rank:2,h:2.07,w:1.12,spd:6,three:4,mid:6,ins:9,drb:4,stl:4,blk:10,reb:8,dunk:1,win:2,hm:1,top:'tank'}];
-/* c: 화면 색, 로봇은 shell/sub/line 으로 도색 */
-const TEAMS=[
- {id:'unit',n:'유니트리',s:'로봇',c:'#d9591f',m:['r1','g1','h2'],shell:'#b8461c',sub:'#1f2124',line:'#ddd4bf'},
- {id:'ally',n:'연합 로봇',s:'로봇',c:'#1c6f73',m:['x2','k1','tk'],shell:'#174a4e',sub:'#c4bba4',line:'#d39a2c'},
- {id:'dock',n:'도크사이드',s:'사람',c:'#8d2836',m:['leo','maya','bruno']},
- {id:'hill',n:'힐탑',s:'사람',c:'#b5821f',m:['jun','kane','omar']}];
-const teamOf=id=>TEAMS.find(t=>t.id===id);
-
 const LV=[{react:.42,steal:.2,err:.12,block:.32,spd:.9,bite:.8},{react:.27,steal:.45,err:.08,block:.6,spd:.98,bite:.55},{react:.17,steal:.75,err:.05,block:.85,spd:1.05,bite:.3}];
 const RIM={y:3.05,r:.25},BR=.128,G=9.8,ARC=6.3,CX=7.3,Z0=-1.35,Z1=10.2,IDEAL=.46,SHOTMAX=.72,LIFT=.14;
 const opt={diff:0,sky:'coast',len:180,ctrl:'ball',keys:'arrow',team:'dock',opp:'unit',cup:0};
@@ -146,9 +121,11 @@ const act=(I,a)=>I[a]?(I.done&&I.done(a),true):false;
 const DT=.6,OT=.86;
 function dunkHand(p){ // 덩크 때 공을 쥔 손의 위치 (몸 기준)
   const T=p.oop?OT:DT,u=clamp(p.t/T),a=p.oop?clamp((p.t-.5)/.36):u;
-  if(p.dv===1)return[-.02,lerp(1.25,2.16,ease(a*1.5))-.28*ease((a-.7)*3.4)*0,lerp(.35,-.05,ease(a*1.6))+.34*ease((a-.72)*4)];
-  if(p.dv===2){const w=lerp(-.4,2*PI-.25,ease(a*1.04));return[-.24,1.42+cos(w)*.66,sin(w)*.5+.05]}
-  return[-.2,lerp(1.2,2.12,ease(a*1.7)),lerp(.35,-.36,ease(a*1.8))+.62*ease((a-.7)*3.6)]}
+  // 끝에는 공이 림 바로 위에 오도록 뻗음 (몸은 림에서 0.6 m)
+  const k=p.scale,ez=.6/k,ey=2.12-.2/k,c=ease((a-.66)*3);
+  if(p.dv===1)return[0,lerp(lerp(1.2,2.12,ease(a*1.6)),ey,c),lerp(lerp(.35,-.05,ease(a*1.6)),ez,c)];
+  if(p.dv===2){const w=lerp(-.4,2*PI-.25,ease(a*1.04));return[-.2*(1-c),lerp(1.42+cos(w)*.66,ey,c),lerp(sin(w)*.5+.05,ez,c)]}
+  return[-.17*(1-c),lerp(lerp(1.15,2.14,ease(a*1.7)),ey,c),lerp(lerp(.35,-.2,ease(a*1.8)),ez,c)]}
 
 function upd(p,I,dt){
   p.t+=dt;p.cd=max(0,p.cd-dt);p.noCatch=max(0,p.noCatch-dt);p.rhythm=max(0,p.rhythm-dt);p.chain=max(0,p.chain-dt);p.land=max(0,p.land-dt);

@@ -6,6 +6,8 @@ const instOf=(geo,mat,list,shadow=true)=>{const m=new T.InstancedMesh(geo,mat,li
 const wireT=()=>{const t=canvasTex(256,256,g=>{g.lineWidth=8;g.strokeStyle='#c9ced1';for(const o of[-256,0,256]){g.beginPath();g.moveTo(o,0);g.lineTo(o+256,256);g.moveTo(o+256,0);g.lineTo(o,256);g.stroke()}});t.wrapS=t.wrapT=T.RepeatWrapping;return t};
 function fenceAt(t0,x,z,w,ry,h){const t=t0.clone();t.needsUpdate=true;t.repeat.set(w*7,h*7);const m=add(new T.PlaneGeometry(w,h),std('#aab1b5',.42,.85,{map:t,transparent:true,alphaTest:.12,side:T.DoubleSide,depthWrite:false}),x,h/2,z,[0,ry,0],world,false);m.renderOrder=2;const n=Math.round(w/2.6);for(let i=0;i<=n;i++){const u=(i/n-.5)*w;add(cyl(.03,h+.08,.006,14),galv,x+cos(ry)*u,h/2,z-sin(ry)*u)}for(const y of[.06,h])add(cyl(.022,w,.004,12),galv,x,y,z,ry?RZ:RX)}
 
+const sideFence=(t,h)=>{const w=SPORT.half,l=SPORT.near+3.4,z=SPORT.near-l/2;fenceAt(t,0,-3.6,w*2-.4,0,h);fenceAt(t,-w,z,l,PI/2,h);fenceAt(t,w,z,l,PI/2,h);};
+
 /* 건물 외벽 */
 function facade(o){const W=512,H=512,win=[];for(let y=0;y<4;y++)for(let x=0;x<4;x++)win.push([x*128+(o.wide?10:26),y*128+(o.band?34:22),o.wide?108:76,o.band?62:84]);
   const map=canvasTex(W,H,g=>{g.fillStyle=o.wall;g.fillRect(0,0,W,H);for(let i=0;i<5000;i++){g.fillStyle=R()<.5?'rgba(0,0,0,.05)':'rgba(255,255,255,.05)';g.fillRect(R()*W,R()*H,2+R()*3,2+R()*3)}
@@ -71,16 +73,16 @@ function makeCoast(){
   for(const x of[-18,-2.4,16.5,34]){add(new T.CylinderGeometry(.055,.09,7.4,16),std('#3b4a4a',.5,.6),x,3.7,-7.3);add(cyl(.035,1.9,.004,10),std('#3b4a4a',.5,.6),x,7.35,-8.2,RZ);add(rbox(.22,.09,.55,.04),std('#d9dcda',.5,.4),x,7.32,-9.1)}
   {const x=13.4;add(new T.CylinderGeometry(.07,.1,5.6,16),black,x,2.8,-7.4);add(cyl(.045,4,.004,10),black,x,5.45,-9.3,RZ);for(const z of[-9.4,-11]){add(rbox(.32,.95,.3,.05),black,x,5.0,z);[['#ff3b22',.28],['#5a4310',0],['#0d3a22',-.28]].forEach(([c,y],i)=>add(ball_(.1),std(c,.3,0,i?{}:{emissive:c,emissiveIntensity:3}),x-.13,5.0+y,z,[0,0,0],world,false))}}
   const bench=(x,z,ry)=>{const g=new T.Group;g.position.set(x,0,z);g.rotation.y=ry;world.add(g);for(let i=0;i<4;i++)add(rbox(2.1,.035,.09,.008),std('#8a5d38',.65),0,.46,-.17+i*.115,[0,0,0],g);for(let i=0;i<3;i++)add(rbox(2.1,.09,.03,.008),std('#8a5d38',.65),0,.62+i*.13,-.27-i*.03,[-.2,0,0],g);for(const s of[-.85,.85])add(rbox(.05,.46,.42,.01),black,s,.23,-.02,[0,0,0],g)};
-  bench(-8.0,6.4,PI/2);bench(8.0,6.4,-PI/2);bench(-8.0,2.2,PI/2);for(const x of[-9.8,9.8])add(cyl(.26,.85,.04),std('#355a50',.5,.4),x,.42,-4.9);add(cyl(.13,.62,.04),std('#c23a1f',.45,.2),6.6,.3,-7.0);add(ball_(.14),std('#c23a1f',.45,.2),6.6,.64,-7.0);
-  const w=wireT();fenceAt(w,0,-3.6,17.6,0,2.4);fenceAt(w,-9.0,2.6,12.4,PI/2,2.4);fenceAt(w,9.0,2.6,12.4,PI/2,2.4);
+  if(SPORT.half<10){bench(-8.0,6.4,PI/2);bench(8.0,6.4,-PI/2);bench(-8.0,2.2,PI/2)}for(const x of[-9.8,9.8])add(cyl(.26,.85,.04),std('#355a50',.5,.4),x,.42,-4.9);add(cyl(.13,.62,.04),std('#c23a1f',.45,.2),6.6,.3,-7.0);add(ball_(.14),std('#c23a1f',.45,.2),6.6,.64,-7.0);
+  const w=wireT();sideFence(w,2.4);
   // 투광등
-  for(const[x,z]of[[-9.4,9.2],[9.4,9.2]]){add(new T.CylinderGeometry(.06,.1,7,16),galv,x,3.5,z);add(rbox(.9,.3,.2,.03),black,x,7,z,[.5,x>0?-.7:.7,0])}}
+  for(const[x,z]of[[-SPORT.half-.4,9.2],[SPORT.half+.4,9.2]]){add(new T.CylinderGeometry(.06,.1,7,16),galv,x,3.5,z);add(rbox(.9,.3,.2,.03),black,x,7,z,[.5,x>0?-.7:.7,0])}}
 
 function makeTowers(){
   const deck=conc(16,'#4b4e52'),rail=std('#8f969c',.3,1),gls=new T.MeshPhysicalMaterial({color:'#9fb6c2',roughness:.05,metalness:0,transparent:true,opacity:.16,clearcoat:1,clearcoatRoughness:.03,depthWrite:false});
   add(new T.BoxGeometry(35,.5,27),deck,0,-.28,4,[0,0,0],world,false);add(new T.BoxGeometry(35.6,3,27.6),conc(8,'#2e3134'),0,-2,4,[0,0,0],world,false);
   const ed=(x,z,w,ry)=>{const n=Math.round(w/1.9);for(let i=0;i<n;i++){const u=(i-(n-1)/2)*(w/n),px=x+cos(ry)*u,pz=z-sin(ry)*u,m=add(new T.BoxGeometry(w/n-.05,1.5,.025),gls,px,.88,pz,[0,ry,0],world,false);m.renderOrder=3;add(rbox(.05,1.62,.07,.01),rail,px+cos(ry)*w/n/2,.8,pz-sin(ry)*w/n/2,[0,ry,0])}add(cyl(.035,w,.005,14),rail,x,1.66,z,ry?RZ:RX);add(new T.BoxGeometry(w,.03,.06),new T.MeshBasicMaterial({color:new T.Color(2.2,.75,.24)}),x,.06,z,[0,ry,0],world,false)};
-  ed(0,-8.4,34,0);ed(-16.6,4,24.8,PI/2);ed(16.6,4,24.8,PI/2);const w=wireT();fenceAt(w,0,-3.6,17.6,0,3.2);
+  ed(0,-8.4,34,0);ed(-16.6,4,24.8,PI/2);ed(16.6,4,24.8,PI/2);const w=wireT();sideFence(w,3.2);
   // 고층 빌딩 숲
   const F=[facade({wall:'#1b2026',frame:'#2c333b',wide:1,band:1,lit:.42,ei:1.5}),facade({wall:'#22252a',frame:'#3a3f46',lit:.34,ei:1.6}),facade({wall:'#2b2723',frame:'#4a433b',lit:.5,ei:1.4}),facade({wall:'#141a21',frame:'#1e262f',wide:1,lit:.28,ei:1.9})];
   const top=std('#16181b',.8,.3),cap=new T.MeshBasicMaterial({color:new T.Color(1.9,1.3,.8)}),capB=new T.MeshBasicMaterial({color:new T.Color(.7,1.2,2.2)});

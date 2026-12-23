@@ -8,7 +8,7 @@ function put(o,s,w,stride,skip){for(let i=0;i<MK.length;i++){const k=MK[i];if(sk
 const V_=0;
 /* 자세 값: 골반 이동·회전, 상체, 양손, 양발, 머리, 손목 */
 const K_=['hx','hy','hz','hp','hr','hw','lx','ty','rz','lhx','lhy','lhz','rhx','rhy','rhz','lfx','lfy','lfz','lfp','rfx','rfy','rfz','rfp','nx','ny','wl','wr','lfw','rfw','lex','ley','lez','rex','rey','rez','lkx','lky','lkz','rkx','rky','rkz'],KN=K_.length,Kx=Object.fromEntries(K_.map((k,i)=>[k,i]));
-const mode=p=>{if(p.st!=='move')return p.st+(p.mv&&p.st==='drib'?p.mv:'')+(p.st==='shoot'&&B.holder!==p?'f':'')+(p.st==='dunk'&&B.holder!==p&&!(p.oop&&p.t<OT)?'h':'');
+let mode=p=>{if(p.st!=='move')return p.st+(p.mv&&p.st==='drib'?p.mv:'')+(p.st==='shoot'&&B.holder!==p?'f':'')+(p.st==='dunk'&&B.holder!==p&&!(p.oop&&p.t<OT)?'h':'');
   if(S.phase==='dead'&&S.pt>.25||S.phase==='over')return S.phase+(p.team===(S.phase==='dead'?S.lastTeam:S.score[0]>S.score[1]?0:1)?'W':'L');
   return B.holder===p?'ball':S.poss!==p.team&&S.phase==='live'&&!p.spr?'def':'free'};
 function pose(p,f,dt,md){
@@ -32,7 +32,8 @@ function pose(p,f,dt,md){
   if(md==='free'&&A<.5){const q=sin(S.t*.7+p.ch.h*30)*.03;o.hx+=q;o.hr+=q*.8}
   if(md==='def')Set({lhx:.43,lhy:1.02,lhz:.42,rhx:-.4,rhy:1.14,rhz:.42,wl:-.5,wr:-.7,lx:.2,nx:0});
   const bl=[(B.x-p.x)*cF-(B.z-p.z)*sF,B.y-p.y,(B.x-p.x)*sF+(B.z-p.z)*cF].map(q=>q/p.scale),H=h>0?'l':'r',O=h>0?'r':'l',on=(K,x,y,z)=>{o[K+'hx']=x;o[K+'hy']=y;o[K+'hz']=z};
-  const grab=()=>{on('r',bl[0]-.1,bl[1]-.04,bl[2]-.05);on('l',bl[0]+.12,bl[1]-.02,bl[2]-.02)};
+  const HB=.122,grab=()=>{on('r',bl[0]-HB,bl[1]-.01,bl[2]-.01);on('l',bl[0]+HB,bl[1]-.01,bl[2]-.01)},one=()=>{let n=palm(p,md,-1)[0];const l=hypot(...n);on('r',bl[0]-n[0]/l*HB,bl[1]-n[1]/l*HB,bl[2]-n[2]/l*HB)},
+    carry=(y,z)=>{const w=twoHand(p);one();const r=[o.rhx,o.rhy,o.rhz];on('l',lerp(.36,bl[0]+HB,w),lerp(y,bl[1]-.01,w),lerp(z,bl[2]-.01,w));on('r',lerp(r[0],bl[0]-HB,w),lerp(r[1],bl[1]-.01,w),lerp(r[2],bl[2]-.01,w))};
   if(md==='ball'){on(H,bl[0]*1.02,clamp(bl[1]+.13,.72,1.16),bl[2]-.02);o['w'+H]=.55-clamp(bl[1])*.5;on(O,h*-.4,1.1-abs(sw)*.05,.3-h*sw*.1);o.lx+=.07;o.nx=-o.lx*.85;o.ty+=h*-.14}
   if(cv){const st_=v/(cv*rate),k=A*f.wF,W=loopAt('walkb',f.ph),N=loopAt(md==='ball'?'runb':'run',f.ph);for(let i=0;i<MK.length;i++)W[i]=lerp(W[i],N[i],wr_);
     const ar=ease((v-2)/3)*.8;put(o,W,k,st_,/^[lr]h|^[lr]e|^lx$|^hp$|^nx$|^ny$/);const g=n=>W[MK.indexOf(n)];o.lx=lerp(o.lx,.06+(g('lx')+g('hp'))*.42,k);o.hp=0;
@@ -44,15 +45,15 @@ function pose(p,f,dt,md){
   case'shoot':{const g=ease(t/.12)*(1-ease((t-.12)/.12)),u=ease((t-LIFT)/.2),fo=md==='shootf',dn=clamp((p.t-.72)/.25);
     Set({hy:-.24*g+.02*u,hz:-.04*g,lx:.3*g-.07*u+(fo?.04:0),ty:-.16*u,nx:-.24*g-.12*u,hw:0,hr:0,rz:0,hx:0});
     if(p.y<=.01)Set({lfx:.13,lfy:u*.02,lfz:.02,lfp:u*.5,rfx:-.12,rfy:u*.02,rfz:.1,rfp:u*.5});else Set({lfx:.11,lfy:.0,lfz:-.12*u,lfp:.95*(1-dn),rfx:-.1,rfy:-.01,rfz:-.02,rfp:.85*(1-dn)});
-    if(!fo){on('r',bl[0]-.015,bl[1]-.13,bl[2]-.05);on('l',bl[0]+.12,bl[1]-.02,bl[2]);o.wr=-1.1;o.wl=-.3}else{const q=ease(t-.62>0?(t-.62)*4:0);on('r',-.06,lerp(2.13,1.3,q),lerp(.36,.32,q));o.wr=lerp(1.25,.3,q);on('l',.16,lerp(1.92,1.15,q),.3)}break}
+    if(!fo){one();on('l',bl[0]+HB,bl[1],bl[2]);o.wr=-1.1;o.wl=-.3}else{const q=ease(t-.62>0?(t-.62)*4:0);on('r',-.06,lerp(2.13,1.3,q),lerp(.36,.32,q));o.wr=lerp(1.25,.3,q);on('l',.16,lerp(1.92,1.15,q),.3)}break}
   case'fake':grab();Set({hy:-.2+.12*sin(clamp(t/.5)*PI),lx:.2,nx:-.25});break;
-  case'layup':{const u=ease(t/.2);if(B.holder===p){on('r',bl[0]-.02,bl[1]-.12,bl[2]-.03);o.wr=-.9}else on('r',-.1,2.12,.34),o.wr=.7;on('l',.34,lerp(1.1,1.5,u),.3);
+  case'layup':{const u=ease(t/.2);if(B.holder===p){carry(lerp(1.1,1.45,u),.3);o.wr=-.9}else{on('r',-.1,2.12,.34);o.wr=.7;on('l',.34,1.4,.3)}
     Set({hy:.02,lx:-.04,ty:.3,rz:.1,nx:-.35,lfx:.1,lfy:lerp(0,-.02,u),lfz:-.3*u,lfp:.95,rfx:-.12,rfy:.42*u,rfz:.16*u,rfp:.45});if(p.t>.55)Set({rfy:.05,rfz:.04,lfz:-.05,lfp:.3,rfp:.2});break}
   case'dunk':{const TT_=p.oop?OT:DT,a=clamp((t-(p.oop?.3:0))/(TT_-(p.oop?.3:0))),u=ease(a*2.4),c=ease((a-.7)*3.6),hang=md==='dunkh';
     if(p.oop&&t<.3)break;
-    if(!hang){if(p.dv===1||p.oop&&B.holder!==p){if(B.holder===p)grab();else{on('r',-.1,2.0,.2);on('l',.14,2.0,.22)}}else{on('r',bl[0]-.02,bl[1]-.06,bl[2]-.02);on('l',.4,lerp(1.2,1.62,u)-c*.35,lerp(.3,.36,u));o.wr=lerp(-.4,.9,c)}
+    if(!hang){if(p.dv===1||p.oop&&B.holder!==p){if(B.holder===p)grab();else{on('r',-.1,2.0,.2);on('l',.14,2.0,.22)}}else{carry(lerp(1.2,1.55,u)-c*.35,lerp(.3,.36,u));o.wr=lerp(-.4,.9,c)}
       Set({hy:0,lx:-.2*u+.62*c,ty:(p.dv===0||p.dv===3?-.55*u:-.25*u)*(1-c),nx:-.25-.1*c,rz:0,hp:-.12*u+.3*c,lfx:.15,lfy:.5*u-.1*c,lfz:lerp(0,.16,u)-.3*c,lfp:.85,rfx:-.16,rfy:.18*u,rfz:-.34*u,rfp:1.2,hw:p.dv===3?-2*PI*ease(a)+(a>=1?2*PI:0):0});if(p.dv===3&&a>=.999)o.hw=0}
-    else{const q=S.hang?S.hang/.42:0,s=sin((1-q)*PI*1.4)*q;on('r',-.12,2.13,.3);if(p.dv===1)on('l',.14,2.13,.3);else on('l',.36,1.05,.2);
+    else{const q=S.hang?S.hang/.42:0,s=sin((1-q)*PI*1.4)*q;on('r',-.10,1.92,.42);if(p.dv===1)on('l',.12,1.92,.42);else on('l',.36,1.05,.2);
       if(q)Set({hy:-.03,lx:.12,hp:-.32*s,nx:-.2,lfx:.14,lfy:.3,lfz:.3*s-.12,lfp:.8,rfx:-.14,rfy:.18,rfz:.4*s-.05,rfp:.9,wr:1.3});else{on('r',-.3,1.25,.28);on('l',.32,1.2,.2);Set({hy:-.02,lx:.1,lfy:.02,lfz:.05,lfp:.35,rfy:.0,rfz:-.1,rfp:.5})}}break}
   case'jump':{const u=ease(t/.14),q=clamp((t-.2)/.18);
     if(B.holder===p){grab();o.lx=.12}else if(p.why==='blk'){on('r',lerp(-.24,-.08,q),2.12,lerp(-.12,.44,ease(q)));on('l',.42,1.5,.18);o.wr=lerp(-.7,.8,q);o.lx=lerp(-.14,.12,q);o.ty=lerp(-.35,.35,q)}else{on('r',-.12,2.13,.2);on('l',.14,2.12,.2);o.wl=o.wr=-.3}
@@ -69,7 +70,7 @@ function pose(p,f,dt,md){
   case'stun':{const T_=p.stunT,u=ease(t/.3),r=1-ease((t-T_+.3)/.3),q=u*r,w=sin(t*26)*(1-u)*.12;on('l',.42,lerp(1.2,.24,q),lerp(.1,-.34,q));on('r',-.42,lerp(1.3,.24,q),lerp(.1,-.36,q));
     Set({hy:-.76*q,hz:-.34*q,hp:-.12*q,lx:-.36*q+w,rz:w,nx:.32*q+.1,ny:sin(t*9)*.3*q,lfx:.2,lfy:0,lfz:.36*q+w,lfp:-.45*q,rfx:-.2,rfy:0,rfz:.2*q-w,rfp:-.1*q,wl:-1.1*q,wr:-1.1*q});break}}
   {const c=p.st==='shoot'?['shoot',t]:p.st==='layup'?['layup',t]:p.st==='fake'?['fake',t]:p.st==='drib'&&p.mv!=='step'?[p.mv==='spin'?(h>0?'spinL':'spinR'):h>0?'crossL':'crossR',t*(p.mv==='spin'?1:MO.c.crossL.T/p.dur)]:null;
-    if(c){const S1=clipAt(c[0],c[1]);put(o,S1,1,1,/^lx$|^hp$|^nx$/);{const g=n=>S1[MK.indexOf(n)],tl=g('lx')+g('hp');o.hp=0;o.lx=tl*(tl>0?.55:1)};if(p.st==='shoot'){o.wr=t<IDEAL?-1:lerp(1.2,.2,ease((t-.7)*4));o.wl=-.3}if(p.st==='drib'){on(H,bl[0],clamp(bl[1]+.12,.6,1.1),bl[2]);if(B.holder===p&&t<p.dur*.5){const q=h>0?'r':'l';on(H,h*.3,.95,.35);on(q,bl[0],clamp(bl[1]+.12,.6,1.1),bl[2])}}}}
+    if(c){const S1=clipAt(c[0],c[1]);put(o,S1,1,1,/^lx$|^hp$|^nx$/);{const g=n=>S1[MK.indexOf(n)],tl=g('lx')+g('hp');o.hp=0;o.lx=tl*(tl>0?.55:1)};if(p.st==='shoot'){if(B.holder===p){one();on('l',bl[0]+HB,bl[1],bl[2])}o.wr=t<IDEAL?-1:lerp(1.2,.2,ease((t-.7)*4));o.wl=-.3}if(p.st==='layup'&&B.holder===p)carry(lerp(1.1,1.4,ease(t/.3)),.28);if(p.st==='fake')grab();if(p.st==='drib'){on(H,bl[0],clamp(bl[1]+.12,.6,1.1),bl[2]);if(B.holder===p&&t<p.dur*.5){const q=h>0?'r':'l';on(H,h*.3,.95,.35);on(q,bl[0],clamp(bl[1]+.12,.6,1.1),bl[2])}}}}
   o.nx=-(o.lx+o.hp)*.85+(p.st==='shoot'||p.st==='layup'||p.st==='dunk'||p.st==='jump'?-.22:md==='ball'?.05:0);
   if(md==='deadW'||md==='overW'){const q=S.pt*5.4,j=abs(sin(q)),W_=p.ch.win;Set({lx:0,ty:0,hw:0,hr:0});
     if(W_===0){on('r',-.2,1.62+j*.42,.24);on('l',.24,1.0,.16);Set({hy:-.1*(1-j),nx:-.2,rz:.06})}
@@ -93,13 +94,15 @@ function menuPose(p,o,on,Set,br){const id=p.ch.id,s=p.sel;Set({hy:-.012,lx:0,ty:
   o.lx+=br*.012}
 
 
+/* 공을 두 손으로 모아 쥔 정도: 처음엔 양손, 올라가며 한 손 */
+const twoHand=p=>{if(p.st==='layup')return 1-ease((p.t-.16)/.1);if(p.st==='dunk')return p.dv===1||p.oop?1:1-ease((p.t-.13)/.1);return p.st==='shoot'?0:1};
 /* 손바닥 방향(n)과 손가락 방향(d): x 왼쪽, y 위, z 앞. sg는 왼손 1, 오른손 -1 */
 function palm(p,md,sg){const has=B.holder===p,right=sg<0;
   if(md==='ball'&&(p.hs>0)===(sg>0))return[[0,-1,.12],[0,-.12,1]];
   switch(p.st){
-   case'shoot':return right?(has?[[.15,.8,.55],[0,.55,-.6]]:[[0,-.75,.6],[0,.1,1]]):[[-1,.1,.25],[0,1,.25]];
-   case'layup':return right?[[.1,.75,-.3],[0,.6,.8]]:[[-.5,0,.8],[0,.8,.5]];
-   case'dunk':return right||p.dv===1?[[0,-.35,1],[0,1,.1]]:[[-.6,-.4,.3],null];
+   case'shoot':return right?(has?[[.08,.7,.7],[0,.7,-.7]]:[[0,-.75,.6],[0,.1,1]]):has?[[-1,0,.1],[0,.9,.4]]:[[-1,.1,.25],[0,1,.25]];
+   case'layup':if(has&&twoHand(p)>.5)return[[-sg,0,.1],[0,.6,.8]];return right?(has?[[.05,.8,.6],[0,.6,-.8]]:[[0,-.5,.8],[0,.8,.5]]):[[-.5,0,.8],[0,.8,.5]];
+   case'dunk':{if(has&&twoHand(p)>.5&&p.dv!==1&&!p.oop)return[[-sg,0,.1],[0,.6,.8]];const T_=p.oop?OT:DT,c=ease((p.t/T_-.62)*3.2);if(right||p.dv===1||p.oop)return[[p.dv===1||p.oop?-.75*sg*(1-c*.4):0,lerp(.35,-.8,c),lerp(.95,.6,c)],[0,lerp(.95,.6,c),lerp(-.35,.8,c)]];return[[-.6,-.4,.3],null]}
    case'jump':return p.why==='blk'&&!has?[[-.1*sg,-.1,1],[0,1,.1]]:[[-.75*sg,.1,.55],[0,1,.15]];
    case'pass':return[[-.45*sg,0,.9],[0,.75,.6]];
    case'fake':return[[-.9*sg,.1,.35],[0,.9,.4]];

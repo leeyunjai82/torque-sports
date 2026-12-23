@@ -1,6 +1,6 @@
 'use strict';
 /* 사람 선수: 스킨 메시 + 해석적 IK. 인체는 CC0, 얼굴·옷·장비는 이 게임용으로 제작 */
-let PPL,PBUF;
+let PPL;
 const DRESS={
  leo:{kit:'dock',num:3,shoe:['#e9e4d8','#7a1f2b'],chain:1},
  maya:{kit:'dock',num:11,shoe:['#7a1f2b','#efece4'],tint:'#6e5a50'},
@@ -8,9 +8,11 @@ const DRESS={
  jun:{kit:'hill',num:7,shoe:['#e9e4d8','#c08a1e'],tint:'#b0a8a6'},
  kane:{kit:'hill',num:21,shoe:['#23262a','#c08a1e'],tint:'#b89a82'},
  omar:{kit:'hill',num:44,shoe:['#c08a1e','#1c1d20'],head:'band',hc:'#1c1d20'}};
-const KIT={dock:{c:'#6d1f29',d:'#4a141c',t:'#e9e1cf',w:'DOCKSIDE',b:'#1d1e22',s:'#e9e1cf'},hill:{c:'#b5821f',d:'#7d5812',t:'#1a1b1e',w:'HILLTOP',b:'#2c3529',s:'#b5821f'}};
-async function loadPeople(add){const u='../data/people/',g=async f=>{const r=await fetch(u+f);if(!r.ok)throw new Error(f);const b=await r.arrayBuffer();add(b.byteLength);return b},[j,b]=await Promise.all([g('people.json'),g('people.bin')]);PPL=JSON.parse(new TextDecoder().decode(j));PBUF=b;
-  const names=new Set(Object.keys(DRESS));for(const k in PPL.p)for(const t of Object.values(PPL.p[k].tex))if(t)names.add(t);PPL.t={};
+Object.assign(DRESS,{nico:{kit:'dgk',num:1,shoe:['#1c1d20','#c7d23a'],tint:'#a08268'},teo:{kit:'hgk',num:1,shoe:['#e9e4d8','#2f7f86'],tint:'#c0b8b4'}});
+const KIT={dgk:{c:'#5d6b2a',d:'#3f4a1b',t:'#ece6d2',w:'DOCKSIDE',b:'#1d1e22',s:'#5d6b2a'},hgk:{c:'#256a72',d:'#174b52',t:'#ece6d2',w:'HILLTOP',b:'#1b1c1f',s:'#256a72'},dock:{c:'#6d1f29',d:'#4a141c',t:'#e9e1cf',w:'DOCKSIDE',b:'#1d1e22',s:'#e9e1cf'},hill:{c:'#b5821f',d:'#7d5812',t:'#1a1b1e',w:'HILLTOP',b:'#2c3529',s:'#b5821f'}};
+async function loadPeople(add,sets=['people']){PPL={b:null,p:{},t:{}};for(const s of sets)await loadSet(add,s)}
+async function loadSet(add,set){const u='../data/people/',g=async f=>{const r=await fetch(u+f);if(!r.ok)throw new Error(f);const b=await r.arrayBuffer();add(b.byteLength);return b},[j,b]=await Promise.all([g(set+'.json'),g(set+'.bin')]);const D_=JSON.parse(new TextDecoder().decode(j));PPL.b=D_.b;for(const k in D_.p)D_.p[k].buf=b;Object.assign(PPL.p,D_.p);
+  const names=new Set(Object.keys(D_.p));for(const k in D_.p)for(const t of Object.values(D_.p[k].tex))if(t&&!PPL.t[t])names.add(t);
   await Promise.all([...names].map(async k=>{const i=await createImageBitmap(new Blob([await g(k+'.webp')],{type:'image/webp'}),{imageOrientation:'flipY',premultiplyAlpha:'none'}),t=new T.Texture(i);t.flipY=false;t.encoding=T.sRGBEncoding;t.anisotropy=8;t.needsUpdate=true;PPL.t[k]=t}))}
 const weave=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#808080';g.fillRect(0,0,64,64);for(let y=0;y<64;y+=8)for(let x=(y/8%2)*4;x<64;x+=8){g.fillStyle='#303030';g.beginPath();g.arc(x+4,y+4,1.7,0,7);g.fill();g.fillStyle='#b8b8b8';g.fillRect(x,y,8,1)}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(34,34);return t})();
 function worn(g,w,h,n=1){for(let i=0;i<420*n;i++){g.fillStyle=R()<.5?'rgba(0,0,0,.022)':'rgba(255,255,255,.014)';g.beginPath();g.ellipse(R()*w,R()*h,6+R()*46,4+R()*26,R()*3,0,7);g.fill()}for(let i=0;i<16*n;i++){g.strokeStyle='rgba(0,0,0,.07)';g.lineWidth=3+R()*7;g.beginPath();const x=R()*w,y=R()*h;g.moveTo(x,y);g.quadraticCurveTo(x+(R()-.5)*160,y+60,x+(R()-.5)*220,y+130+R()*90);g.stroke()}}
@@ -24,7 +26,7 @@ function botTex(id){const k=KIT[DRESS[id].kit];return canvasTex(1024,512,(g,w,h)
 const flesh=t=>{const m=new T.MeshPhysicalMaterial({map:t,bumpMap:t,bumpScale:.0011,roughness:.56,metalness:0,clearcoat:.06,clearcoatRoughness:.6});m.onBeforeCompile=s=>{s.vertexShader='varying vec3 vO;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;');s.fragmentShader='varying vec3 vO;\n'+NOISE+'\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','float pr=n3(vO*900.),ps=n3(vO*46.);float roughnessFactor=clamp(roughness+(pr-.5)*.07-(ps-.45)*.16,.34,1.);').replace('#include <output_fragment>','float nv=clamp(dot(normalize(vViewPosition),normal),0.,1.);outgoingLight+=diffuseColor.rgb*vec3(.3,.09,.05)*(pow(1.-nv,2.4)*.55+.05);\n#include <output_fragment>')};return m};
 
 function person(ch){
-  const id=ch.id,H=PPL.p[id],D=DRESS[id],J=H.J,B_=PPL.b,f={human:true,H,root:new T.Group,bn:{},hand:[[0,0,0],[0,0,0]],feet:[[0,0,0],[0,0,0]]};f.k=ch.h;f.root.scale.setScalar(ch.h);
+  const id=ch.id,H=PPL.p[id],PBUF=H.buf,D=DRESS[id],J=H.J,B_=PPL.b,f={human:true,H,root:new T.Group,bn:{},hand:[[0,0,0],[0,0,0]],feet:[[0,0,0],[0,0,0]]};f.k=ch.h;f.root.scale.setScalar(ch.h);
   const bones=B_.map(n=>{const b=new T.Bone;b.matrixAutoUpdate=false;f.root.add(b);f.bn[n]=b;return b}),lim=(o,c)=>{const d=nrm(sub3(c,o)),y=d.map(x=>-x),z0=[0,0,1],k=z0[0]*y[0]+z0[1]*y[1]+z0[2]*y[2],z=nrm(sub3(z0,y.map(x=>x*k))),x=crs(y,z);return[x[0],y[0],z[0],x[1],y[1],z[1],x[2],y[2],z[2]]};
   const bind={};for(const n of B_){const s=n.at(-1),k=n.slice(0,2);bind[n]=k==='up'?lim(J[n],J['fo'+s]):k==='fo'||k==='tw'?lim(J['fo'+s],J['ha'+s]):k==='ha'&&n.length===3?lim(J[n],J['he'+s]):k==='th'?lim(J[n],J['sh'+s]):k==='sh'?lim(J[n],J['ft'+s]):I3}
   const inv=B_.map(n=>{const m=new T.Matrix4;setR(m,J[n],bind[n]);return m.invert()}),sk=new T.Skeleton(bones,inv);
@@ -71,4 +73,4 @@ function applyHuman(p,f,c,dt){const g=k=>c[Kx[k]],J=f.H.J,kl=f.kl,set=(n,x,r)=>s
     let dF=nrm(mix3(fa,pd[1],.62));const wr=sub3(t,dF.map(x=>x*f.Lha)),po=mv3(C,[g(k+'ex'),g(k+'ey'),g(k+'ez')]),dn=nrm(sub3(wr,S_)),pp=sub3(po,dn.map(x=>x*dot3(po,dn))),kE=fr?1:1-exp(-10*dt);f.el[i]=mix3(f.el[i]||pp,pp,kE);
     const q=two(S_,wr,f.el[i],f.Lup,f.Lfo,-1);set('up'+s,S_,q.R1);set('fo'+s,q.m,q.R2);const ax=[-q.R2[1],-q.R2[4],-q.R2[7]];(f.fa||(f.fa=[]))[i]=ax;const bend=Math.acos(clamp(dot3(ax,dF),-1,1));if(bend>.95)dF=nrm(mix3(ax,dF,.95/bend));
     const y=dF.map(x=>-x);let n=sub3(pd[0],dF.map(x=>x*dot3(pd[0],dF)));if(len3(n)<.12)n=[-sg*1,0,.2];n=nrm(n);const x=n.map(v=>-sg*v),z=crs(x,y),Hh=colm(x,y,z);
-    const fx_=[q.R2[0],q.R2[3],q.R2[6]],fz=[q.R2[2],q.R2[5],q.R2[8]],a=atan2(dot3(x,fz),dot3(x,fx_)),tw=clamp(-a,-2.2,2.2);set('tw'+s,add3(q.m,ax.map(v=>v*f.Lfo*.5)),mul3(q.R2,axis3([0,1,0],tw*.55)));set('ha'+s,q.e,Hh);const h=add3(q.e,dF.map(v=>v*f.Lha));f.hand[i]=[h[2],h[0],h[1]]})}
+    const fx_=[q.R2[0],q.R2[3],q.R2[6]],fz=[q.R2[2],q.R2[5],q.R2[8]],a=atan2(dot3(x,fz),dot3(x,fx_)),tw=clamp(-a,-2.2,2.2);set('tw'+s,add3(q.m,ax.map(v=>v*f.Lfo*.5)),mul3(q.R2,axis3([0,1,0],tw*.55)));set('ha'+s,q.e,Hh);const h=add3(add3(q.e,dF.map(v=>v*f.Lha*.92)),n.map(v=>v*.013));f.hand[i]=[h[2],h[0],h[1]];(f.pal||(f.pal=[]))[i]=n})}
